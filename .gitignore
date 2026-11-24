@@ -1,0 +1,12 @@
+# Données et modèles : trop lourds, récupérés ou recréés par script
+data/
+checkpoints/
+*.pt
+
+# Environnement virtuel : propre à chaque machine, recréable
+.venv/
+
+# Fichiers générés automatiquement
+__pycache__/
+*.egg-info/
+.DS_Store
