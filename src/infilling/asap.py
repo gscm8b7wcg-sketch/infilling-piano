@@ -19,6 +19,8 @@ def asap_piece_key(row):
 def performance_paths(row, asap_dir=ASAP_DIR):
     return asap_dir / row["midi_performance"], asap_dir / row["performance_annotations"]
 
+def score_paths(row, asap_dir=ASAP_DIR):
+    return asap_dir / row["midi_score"], asap_dir / row["midi_score_annotations"]
 
 def asap_split(asap_rows, maestro_rows):
     # 1. split officiel depuis MAESTRO
