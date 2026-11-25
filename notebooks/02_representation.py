@@ -2,6 +2,7 @@
 from infilling.data import DATA_DIR, load_metadata, ROOT
 from infilling.asap import load_asap_metadata, asap_split, performance_paths, read_annotations, score_paths
 from infilling.representation import notes_in_beats, grid_error, quantize_notes, notes_to_grid, grid_to_notes
+from infilling.representation import timesig_per_beat, beats_per_measure, grid_to_midi, plot_pianoroll
 from collections import defaultdict, Counter
 
 import numpy as np
@@ -195,5 +196,54 @@ print(f"retrouvées (début seulement)   : {tot_debuts / tot_notes:.4f}")
 print("colonnes au total :", sum(longueurs), " min / médiane / max :",
       min(longueurs), int(np.median(longueurs)), max(longueurs))
 
+
+# %%
+import json
+import warnings
+from collections import Counter, defaultdict
+import numpy as np
+from infilling.data import ROOT, DATA_DIR
+from infilling.asap import load_asap_metadata, score_paths, read_annotations
+from infilling.representation import (quantize_notes, notes_to_grid, timesig_per_beat,
+                                      beats_per_measure, grid_to_midi, plot_pianoroll)
+
+cfg = json.loads((ROOT / "configs" / "representation.json").read_text())
+S = cfg["cases_par_temps"]
+asap_rows = load_asap_metadata()
+partitions = {r["midi_score"]: r for r in asap_rows}
+print("cases par temps :", S, " partitions :", len(partitions))
+
+
+
+# %% Vérification de la convention : temps annotés par mesure, pour chaque chiffrage
+compte = defaultdict(Counter)
+for r in partitions.values():
+    beats = read_annotations(score_paths(r)[1])
+    sig = timesig_per_beat(beats)
+    dbs = [i for i, b in enumerate(beats) if b["type"] == "db"]
+    for i, j in zip(dbs[:-1], dbs[1:]):
+        compte[sig[i]][j - i] += 1
+
+for s, c in sorted(compte.items(), key=lambda kv: -sum(kv[1].values())):
+    print(f"{s:>6}  attendu {beats_per_measure(s)}  observé {c.most_common(3)}")
+
+# %% Fugue BWV 846 (4/4) et prélude BWV 863 (6/8) : grille -> MIDI, et image
+sorties = DATA_DIR / "sorties"
+sorties.mkdir(exist_ok=True)
+
+for cle in ["bwv_846", "bwv_863"]:
+    r = next(r for r in partitions.values()
+             if cle in r["midi_score"] and ("Fugue" if cle == "bwv_846" else "Prelude") in r["midi_score"])
+    midi_path, ann_path = score_paths(r)
+    beats = read_annotations(ann_path)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        notes, T = quantize_notes(midi_path, beats, S)
+    grid, _ = notes_to_grid(notes, T)
+
+    sortie_midi = sorties / f"{cle}_grille_{S}.mid"
+    grid_to_midi(grid, beats, S, sortie_midi)
+    plot_pianoroll(grid, beats, S, n_mesures=8, path=sorties / f"{cle}_pianoroll.png")
+    print(r["midi_score"], "->", sortie_midi.name, " notes :", len(notes))
 
 # %%
