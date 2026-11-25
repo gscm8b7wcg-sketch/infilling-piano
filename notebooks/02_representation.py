@@ -1,16 +1,17 @@
 # %%
-from collections import Counter
-from infilling.data import DATA_DIR, load_metadata
-from infilling.asap import load_asap_metadata, asap_split, performance_paths, read_annotations
+from infilling.data import DATA_DIR, load_metadata, ROOT
+from infilling.asap import load_asap_metadata, asap_split, performance_paths, read_annotations, score_paths
+from infilling.representation import notes_in_beats, grid_error, quantize_notes, notes_to_grid, grid_to_notes
+from collections import defaultdict, Counter
 
 import numpy as np
-from tqdm import tqdm
-from infilling.representation import notes_in_beats, grid_error
 import warnings
+import json
 
-from collections import defaultdict
 
-from infilling.asap import score_paths
+from collections import Counter
+from tqdm import tqdm
+
 
 asap_rows = load_asap_metadata()
 maestro_rows = load_metadata(DATA_DIR / "maestro-v3.0.0")
@@ -146,3 +147,53 @@ for l in sorted(lignes)[:15]:
 
 
 
+# %%
+cfg = json.loads((ROOT / "configs" / "representation.json").read_text())
+S = cfg["cases_par_temps"]
+asap_rows = load_asap_metadata()
+partitions = {r["midi_score"]: r for r in asap_rows}
+print("cases par temps :", S, " partitions :", len(partitions))
+
+# %% fugue BWV 846
+r = asap_rows[0]
+midi_path, ann_path = score_paths(r)
+beats = read_annotations(ann_path)
+with warnings.catch_warnings():
+    warnings.simplefilter("ignore")
+    notes, T = quantize_notes(midi_path, beats, S)
+grid, collisions = notes_to_grid(notes, T)
+retour = grid_to_notes(grid)
+
+print(r["midi_score"])
+print("grille :", grid.shape, grid.dtype, f"{grid.nbytes / 1e6:.2f} Mo")
+print("notes :", len(notes), " collisions :", collisions)
+print(f"cases avec attaque : {grid[0].mean():.4f}   cases tenues : {grid[1].mean():.4f}")
+print("aller-retour identique :", sorted(notes) == sorted(retour))
+
+# %% Toutes les 235 partitions
+tot_notes = tot_coll = tot_exactes = tot_debuts = 0
+longueurs = []
+for r in tqdm(partitions.values()):
+    midi_path, ann_path = score_paths(r)
+    beats = read_annotations(ann_path)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        notes, T = quantize_notes(midi_path, beats, S)
+    grid, coll = notes_to_grid(notes, T)
+    retour = grid_to_notes(grid)
+
+    tot_notes += len(notes)
+    tot_coll += coll
+    tot_exactes += sum((Counter(notes) & Counter(retour)).values())
+    tot_debuts += sum((Counter((p, a) for p, a, b in notes)
+                       & Counter((p, a) for p, a, b in retour)).values())
+    longueurs.append(T)
+
+print("notes :", tot_notes, " collisions :", tot_coll)
+print(f"retrouvées avec la bonne durée : {tot_exactes / tot_notes:.4f}")
+print(f"retrouvées (début seulement)   : {tot_debuts / tot_notes:.4f}")
+print("colonnes au total :", sum(longueurs), " min / médiane / max :",
+      min(longueurs), int(np.median(longueurs)), max(longueurs))
+
+
+# %%
