@@ -1,0 +1,9 @@
+{
+  "type": "gru",
+  "n_entree": 180,
+  "largeur": 256,
+  "n_couches": 2,
+  "dropout": 0.1,
+  "graine": 0
+}
+

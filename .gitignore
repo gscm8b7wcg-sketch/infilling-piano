@@ -3,8 +3,9 @@ data/
 checkpoints/
 *.pt
 
-# Environnement virtuel : propre à chaque machine, recréable
+# Environnements virtuels : propres à chaque machine, recréables
 .venv/
+.venv-*/
 
 # Fichiers générés automatiquement
 __pycache__/
