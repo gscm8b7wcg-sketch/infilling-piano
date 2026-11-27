@@ -11,3 +11,8 @@ checkpoints/
 __pycache__/
 *.egg-info/
 .DS_Store
+
+# Consignes et notes de travail avec Claude Code : personnelles, non publiées
+CLAUDE.md
+notes/
+.claude/
