@@ -127,3 +127,4 @@ for i in range(4):                                         # 1 tour de chauffe +
     if i > 0:
         print(f"lot de 64 : {time.perf_counter() - t0:.3f} s")
 print("lots par époque (24 801 fenêtres / 64) :", int(np.ceil(24801 / 64)))
+# %%

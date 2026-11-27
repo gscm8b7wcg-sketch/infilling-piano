@@ -1,0 +1,10 @@
+{
+  "lr": 0.001,
+  "taille_lot": 64,
+  "max_epoques": 30,
+  "patience": 5,
+  "ecretage": 1.0,
+  "tirage": "racine",
+  "graine": 0
+}
+
