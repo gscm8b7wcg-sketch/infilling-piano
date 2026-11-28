@@ -72,6 +72,44 @@ class InfillGRU(nn.Module):
         return logits.permute(0, 2, 3, 1)                 # [B, 2, 88, L], même rangement que x
 
 
+class InfillTransformer(nn.Module):
+    """Encodeur transformer : chaque colonne regarde directement toutes les autres (attention).
+
+    Même entrée [B, L, 180] et même sortie [B, 2, 88, L] que InfillGRU.
+    Position : un vecteur appris par colonne, ajouté à l'entrée.
+    Les colonnes de remplissage (valide = False) ne sont jamais regardées.
+    """
+
+    def __init__(self, n_entree=180, largeur=192, n_couches=4, n_tetes=4, ff=768, dropout=0.1,
+                 longueur_max=192):
+        super().__init__()
+        self.n_sortie = N_CALQUES * N_PITCHES             # 176
+        self.entree = nn.Linear(n_entree, largeur)
+        self.position = nn.Parameter(torch.randn(1, longueur_max, largeur) * 0.02)
+        couche = nn.TransformerEncoderLayer(
+            d_model=largeur,
+            nhead=n_tetes,
+            dim_feedforward=ff,
+            dropout=dropout,
+            activation="gelu",
+            batch_first=True,                             # tenseurs [B, L, ...]
+            norm_first=True,                              # normalisation avant chaque bloc : plus stable
+        )
+        self.encodeur = nn.TransformerEncoder(couche, n_couches, enable_nested_tensor=False)
+        self.norme = nn.LayerNorm(largeur)                # avec norm_first, la dernière sortie n'est pas normalisée
+        self.sortie = nn.Linear(largeur, self.n_sortie)
+
+    def forward(self, x, masque, metrique, valide):
+        h = prepare_input(x, masque, metrique, valide)    # [B, L, 180]
+        L = h.shape[1]
+        h = self.entree(h) + self.position[:, :L]         # [B, L, 192]
+        h = self.encodeur(h, src_key_padding_mask=~valide.bool())   # True = colonne ignorée
+        logits = self.sortie(self.norme(h))               # [B, L, 176]
+        B = logits.shape[0]
+        logits = logits.reshape(B, L, N_CALQUES, N_PITCHES)
+        return logits.permute(0, 2, 3, 1)                 # [B, 2, 88, L]
+
+
 ## Construit le réesau décrit par la config 
 def build_model(cfg):
     attendu = N_CALQUES * N_PITCHES + N_CANAUX_EXTRA
@@ -80,6 +118,9 @@ def build_model(cfg):
     )
     if cfg["type"] == "gru":
         return InfillGRU(cfg["n_entree"], cfg["largeur"], cfg["n_couches"], cfg["dropout"])
+    if cfg["type"] == "transformer":
+        return InfillTransformer(cfg["n_entree"], cfg["largeur"], cfg["n_couches"], cfg["n_tetes"],
+                                 cfg["ff"], cfg["dropout"])
     raise ValueError(f"type de réseau inconnu : {cfg['type']}")
 
 ## Nombre de reglages 

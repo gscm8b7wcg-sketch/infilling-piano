@@ -2,7 +2,8 @@ import numpy as np
 import torch
 
 from infilling.model import InfillGRU
-from infilling.sampling import clean_holds, reveal_schedule, sample_variants, shared_attacks
+from infilling.sampling import (chain_grids, clean_holds, reveal_schedule, sample_variants,
+                                shared_attacks)
 
 
 def fenetre_inventee(L=192):
@@ -75,10 +76,35 @@ def test_attaques_communes():
     assert shared_attacks(a, a, zone) == 1.0
 
 
+
+def test_bout_a_bout():
+    S = 4
+    # 2 mesures à 3/4 puis 1 mesure à 2/4 : la mesure vide doit faire 3 temps et redire 3/4
+    beats = [{"time": 0.0, "type": t, "timesig": s, "key": k}
+             for t, s, k in [("db", "3/4", 2), ("b", None, None), ("b", None, None),
+                             ("db", None, None), ("b", None, None), ("b", None, None),
+                             ("db", "2/4", None), ("b", None, None)]]
+    n = len(beats) * S
+    rng = np.random.default_rng(0)
+    grilles = [(rng.random((2, 88, n)) < 0.1).astype(np.uint8) for _ in range(3)]
+    g, temps = chain_grids(grilles, beats, S, mesures_vides=2)
+    vide = 2 * 3 * S
+    assert g.shape == (2, 88, 3 * n + 2 * vide) and len(temps) * S == g.shape[2]
+    for i, gr in enumerate(grilles):
+        a = i * (n + vide)
+        assert np.array_equal(g[:, :, a:a + n], gr)                    # chaque morceau à sa place
+        if i:
+            assert not g[:, :, a - vide:a].any()                       # les mesures vides sont vides
+            assert temps[a // S - 6]["timesig"] == "3/4"               # la mesure vide redit 3/4
+            assert temps[a // S]["timesig"] == "3/4" and temps[a // S]["key"] == 2
+    assert [b["type"] for b in temps[len(beats):len(beats) + 6]] == ["db", "b", "b"] * 2
+
+
 if __name__ == "__main__":
     test_calendrier()
     test_visible_inchange_et_attaque_tenue()
     test_meme_graine_meme_variante()
     test_tenue_orpheline_retiree()
     test_attaques_communes()
+    test_bout_a_bout()
     print("test_sampling : OK")

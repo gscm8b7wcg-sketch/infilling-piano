@@ -202,7 +202,7 @@ import json
 import warnings
 from collections import Counter, defaultdict
 import numpy as np
-from infilling.data import ROOT, DATA_DIR
+from infilling.data import ROOT, DATA_DIR, output_dir
 from infilling.asap import load_asap_metadata, score_paths, read_annotations
 from infilling.representation import (quantize_notes, notes_to_grid, timesig_per_beat,
                                       beats_per_measure, grid_to_midi, plot_pianoroll)
@@ -228,8 +228,7 @@ for s, c in sorted(compte.items(), key=lambda kv: -sum(kv[1].values())):
     print(f"{s:>6}  attendu {beats_per_measure(s)}  observé {c.most_common(3)}")
 
 # %% Fugue BWV 846 (4/4) et prélude BWV 863 (6/8) : grille -> MIDI, et image
-sorties = DATA_DIR / "sorties"
-sorties.mkdir(exist_ok=True)
+sorties = output_dir("donnees")
 
 for cle in ["bwv_846", "bwv_863"]:
     r = next(r for r in partitions.values()

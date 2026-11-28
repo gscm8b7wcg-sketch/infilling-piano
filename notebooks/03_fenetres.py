@@ -6,7 +6,7 @@ from collections import Counter
 from pathlib import Path
 import numpy as np
 from tqdm import tqdm
-from infilling.data import ROOT, DATA_DIR, load_metadata
+from infilling.data import ROOT, DATA_DIR, load_metadata, output_dir
 from infilling.asap import load_asap_metadata, asap_split, asap_piece_key
 from infilling.masks import load_piece, list_windows, make_window, random_mask, plot_window
 
@@ -50,7 +50,7 @@ print("plus grand nombre de fenêtres :",
 
 # %% Trois fenêtres d'entraînement tirées au hasard, avec leur masque
 rng = np.random.default_rng(F["graine"])
-sorties = DATA_DIR / "sorties"
+sorties = output_dir("donnees")
 train = [p for p in pieces if p["split"] == "train" and p["fenetres"]]
 
 for k in range(3):

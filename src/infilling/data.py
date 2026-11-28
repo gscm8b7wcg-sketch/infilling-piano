@@ -11,6 +11,14 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT / "data"
 
 
+## Dossier des sorties (images, MIDI) : data/sorties/<parties...>, créé au besoin
+## ex. output_dir("donnees"), output_dir("gru_l256_c2_s0_t6", "fenetre_031")
+def output_dir(*parties):
+    d = DATA_DIR.joinpath("sorties", *map(str, parties))
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
 def download_maestro(data_dir = "data"):
     data_dir = Path(data_dir)
     maestro_dir = data_dir / MAESTRO_DIR_NAME

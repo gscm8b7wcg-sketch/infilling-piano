@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import torch
 
-from infilling.data import DATA_DIR, ROOT
+from infilling.data import ROOT, output_dir
 from infilling.model import build_model, load_model_config
 from infilling.representation import PITCH_MAX, PITCH_MIN
 from infilling.train import load_config, load_corpus, make_loaders, reference_losses, run_name
@@ -15,8 +15,7 @@ F = load_config("fenetres.json")
 M = load_model_config()
 E = load_config("entrainement.json")
 NOM = run_name(M, E)                                   # "gru_l256_c2_s0"
-SORTIES = DATA_DIR / "sorties"
-SORTIES.mkdir(exist_ok=True)
+SORTIES = output_dir(NOM)                              # data/sorties/<nom du modèle>/
 
 hist = json.loads((ROOT / "results" / "entrainement" / f"{NOM}.json").read_text())["historique"]
 pieces = load_corpus(S, F)
@@ -59,7 +58,7 @@ for a in ax.flat:
     if a.get_legend_handles_labels()[0]:
         a.legend(fontsize=8)
 fig.tight_layout()
-fig.savefig(SORTIES / f"courbes_{NOM}.png", dpi=120)
+fig.savefig(SORTIES / "courbes.png", dpi=120)
 
 best = min(hist, key=lambda h: h["perte"])
 print(f"meilleure époque : {best['epoque']} | val {best['perte']:.4f} | F1 {best['f1_meilleur']:.3f} "
@@ -113,7 +112,7 @@ for a in ax:
     a.set_ylabel("hauteur MIDI")
 ax[2].set_xlabel("temps")
 fig.tight_layout()
-fig.savefig(SORTIES / f"prediction_{NOM}_{k}.png", dpi=120)
+fig.savefig(output_dir(NOM, f"fenetre_{k:03d}") / "prediction.png", dpi=120)
 
 print(f"colonnes cachées : {int(zone.sum())} | vraies attaques : {len(lignes)} | "
       f"attaques attendues par le réseau (somme des probabilités) : {proba[0][:, zone].sum():.1f}")

@@ -1,6 +1,7 @@
 import torch
 
-from infilling.model import InfillGRU, prepare_input
+from infilling.model import (InfillGRU, InfillTransformer, build_model, count_parameters,
+                             load_model_config, prepare_input)
 
 
 def fenetre_inventee(B=4, L=192):
@@ -22,7 +23,12 @@ def test_formes_et_fuite():
     assert entree.shape == (4, 192, 180)
     assert entree[:, 48:96, :176].abs().sum() == 0       # cases cachées invisibles
 
-    model = InfillGRU(largeur=32, n_couches=2).eval()   # petit réseau : test rapide
+    for model in (InfillGRU(largeur=32, n_couches=2).eval(),          # petits réseaux : test rapide
+                  InfillTransformer(largeur=32, n_couches=2, n_tetes=4, ff=64).eval()):
+        verifie_fuite(model, x, masque, metrique, valide)
+
+
+def verifie_fuite(model, x, masque, metrique, valide):
     with torch.no_grad():
         ref = model(x, masque, metrique, valide)
         assert ref.shape == (4, 2, 88, 192)
@@ -36,6 +42,26 @@ def test_formes_et_fuite():
         assert not torch.equal(model(x_visible, masque, metrique, valide), ref)
 
 
+def test_transformer_ignore_le_remplissage():
+    x, masque, metrique, valide = fenetre_inventee()
+    model = InfillTransformer(largeur=32, n_couches=2, n_tetes=4, ff=64).eval()
+    with torch.no_grad():
+        ref = model(x, masque, metrique, valide)
+        x2 = x.clone()
+        x2[:, :, :, 144:] = 1                                   # on remplit les colonnes de remplissage
+        assert torch.allclose(model(x2, masque, metrique, valide)[..., :144], ref[..., :144], atol=1e-6)
+
+
+def test_configs():
+    for nom, attendu in (("modele.json", "gru"), ("modele_transformer.json", "transformer")):
+        cfg = load_model_config(nom)
+        model = build_model(cfg)
+        assert cfg["type"] == attendu
+        print(f"{nom:24s} : {count_parameters(model):,} réglages")
+
+
 if __name__ == "__main__":
     test_formes_et_fuite()
+    test_transformer_ignore_le_remplissage()
+    test_configs()
     print("test_model : OK")

@@ -1,0 +1,10 @@
+{
+  "type": "transformer",
+  "n_entree": 180,
+  "largeur": 192,
+  "n_couches": 4,
+  "n_tetes": 4,
+  "ff": 768,
+  "dropout": 0.1,
+  "graine": 0
+}

@@ -5,18 +5,16 @@ import matplotlib.pyplot as plt
 import numpy as np
 import torch
 
-from infilling.data import DATA_DIR, ROOT
+from infilling.data import ROOT, output_dir
 from infilling.model import build_model, load_model_config
-from infilling.sampling import plot_variants, sample_variants, shared_attacks, window_to_midi
+from infilling.sampling import plot_variants, sample_variants, shared_attacks, variants_to_midi
 from infilling.train import load_config, load_corpus, make_loaders, run_name
 
 S = load_config("representation.json")["cases_par_temps"]
 F = load_config("fenetres.json")
 M = load_model_config()
 E = load_config("entrainement.json")
-NOM = run_name(M, E)                                   # "gru_l256_c2_s0"
-SORTIES = DATA_DIR / "sorties"
-SORTIES.mkdir(exist_ok=True)
+NOM = run_name(M, E)                                   # "gru_l256_c2_s0_t6"
 
 pieces = load_corpus(S, F)
 _, val_loader = make_loaders(pieces, S, F, E)          # mêmes masques de validation que la run
@@ -41,6 +39,7 @@ print(f"modèle de l'époque {ck['epoque']} | fenêtres de validation : {len(val
 
 # %% Une fenêtre : ce que le réseau doit compléter
 k = 31                                                 # Bach, fugue BWV 875 : la 2e mesure est cachée
+DOSSIER = output_dir(NOM, f"fenetre_{k:03d}")           # data/sorties/<modèle>/fenetre_031/
 x, masque, metrique, valide = val_ds[k]
 i, debut, fin = val_ds.index[k]
 piece = val_ds.pieces[i]
@@ -76,7 +75,7 @@ communes = [shared_attacks(variantes[a], variantes[b], zone) for a in range(4) f
 print(f"attaques communes entre deux variantes (moyenne des 6 paires) : {np.mean(communes):.2f}")
 
 plot_variants(x, variantes, masque, valide, barres, S,
-              path=SORTIES / f"variantes_{NOM}_{k}.png")
+              path=DOSSIER / "variantes.png")
 plt.show()
 
 # %% Comparaison avec le réglage de départ : une seule passe, tenue au seuil 0,5
@@ -84,16 +83,14 @@ une_passe = sample_variants(model, x, masque, metrique, valide, n_variantes=4, n
                             tenue="seuil", graine=0)
 plot_variants(x, une_passe, masque, valide, barres, S,
               titres=["original"] + [f"une passe, tenue au seuil : variante {n + 1}" for n in range(4)],
-              path=SORTIES / f"variantes_une_passe_{NOM}_{k}.png")
+              path=DOSSIER / "une_passe.png")
 plt.show()
 
-# %% Fichiers MIDI pour MuseScore : la fenêtre entière (contexte + zone), l'original puis les variantes
+# %% MIDI pour MuseScore : la fenêtre entière, l'original puis les variantes bout à bout (2 mesures vides entre deux)
 mesures = [m for m in range(len(barres)) if zone[barres[m]]]
 print(f"zone cachée = mesure(s) {[m + 1 for m in mesures]} sur {len(barres)} de la fenêtre")
-window_to_midi(x, piece, debut, fin, S, SORTIES / f"variantes_{NOM}_{k}_original.mid")
-for n, v in enumerate(variantes):
-    window_to_midi(v, piece, debut, fin, S, SORTIES / f"variantes_{NOM}_{k}_{n + 1}.mid")
-print("écrits dans", SORTIES)
+variants_to_midi(x, variantes, piece, debut, fin, S, DOSSIER / "variantes_bout_a_bout.mid")
+print("écrit dans", DOSSIER)
 
 # %% Chiffres sur 60 fenêtres de validation (zone d'un seul bloc), 4 variantes chacune (≈ 1 min)
 choix = np.random.default_rng(0).choice(blocs, 60, replace=False)

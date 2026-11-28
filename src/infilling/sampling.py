@@ -100,6 +100,37 @@ def window_to_midi(grille, piece, debut, fin, cases_par_temps, path):
     grid_to_midi(g, window_beats(piece, debut, fin, cases_par_temps), cases_par_temps, path)
 
 
+## Grilles d'une même fenêtre mises bout à bout, séparées par des mesures vides.
+## La mesure vide a la longueur de la première mesure de la fenêtre et redit son chiffrage ;
+## chaque morceau redit le chiffrage et l'armure de la fenêtre (porté par son premier temps).
+def chain_grids(grilles, beats, cases_par_temps, mesures_vides=2):
+    """grilles : liste de [2, 88, n] (n = len(beats) * S) ; renvoie (grille [2, 88, total], temps)."""
+    S = cases_par_temps
+    m = next((j for j in range(1, len(beats)) if beats[j]["type"] == "db"), len(beats))
+    mesure = [dict(b, timesig=beats[0]["timesig"] if j == 0 else None, key=None)
+              for j, b in enumerate(beats[:m])]
+    vide_temps = [dict(b) for _ in range(mesures_vides) for b in mesure]
+    vide = np.zeros((2, 88, len(vide_temps) * S), dtype=np.uint8)
+    morceaux, temps = [], []
+    for i, g in enumerate(grilles):
+        if i:
+            morceaux.append(vide)
+            temps += [dict(b) for b in vide_temps]
+        morceaux.append(np.asarray(g, dtype=np.uint8))
+        temps += [dict(b) for b in beats]
+    return np.concatenate(morceaux, axis=2), temps
+
+
+## Un seul MIDI : l'original (contexte + vraie zone) puis chaque variante, 2 mesures vides entre deux
+def variants_to_midi(x, variantes, piece, debut, fin, cases_par_temps, path, mesures_vides=2):
+    n = fin - debut
+    grilles = [np.asarray(x)[:, :, :n]] + [np.asarray(v)[:, :, :n] for v in variantes]
+    beats = window_beats(piece, debut, fin, cases_par_temps)
+    assert len(beats) * cases_par_temps == n
+    grille, temps = chain_grids(grilles, beats, cases_par_temps, mesures_vides)
+    grid_to_midi(grille, temps, cases_par_temps, path)
+
+
 ## Image : l'original puis les variantes, zone cachée en rouge, barres de mesure en bleu
 def plot_variants(x, variantes, masque, valide, barres, cases_par_temps, titres=None, path=None):
     import matplotlib.pyplot as plt

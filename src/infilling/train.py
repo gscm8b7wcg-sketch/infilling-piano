@@ -57,11 +57,16 @@ class WindowDataset(Dataset):
     masques_fixes=False (entraînement) : un nouveau masque est tiré à chaque lecture.
     masques_fixes=True (validation)    : un masque tiré une fois pour toutes par fenêtre,
                                          pour comparer les époques sur les mêmes exercices.
+    transposition=t (> 0, entraînement seulement) : chaque lecture décale la fenêtre d'un nombre
+        entier de demi-tons tiré entre -t et t - 1, parmi les décalages qui gardent toutes ses notes
+        sur le clavier (aucune note coupée).
     Chaque élément : (x [2, 88, L] uint8, masque [L] bool, metrique [2, L] uint8, valide [L] bool).
     """
 
-    def __init__(self, pieces, S, F, graine, masques_fixes=False):
+    def __init__(self, pieces, S, F, graine, masques_fixes=False, transposition=0):
+        assert not (masques_fixes and transposition), "la validation n'est jamais transposée"
         self.pieces = pieces
+        self.transposition = transposition
         self.S = S
         self.max_temps = F["max_temps"]
         self.L = F["max_temps"] * S
@@ -86,12 +91,23 @@ class WindowDataset(Dataset):
         _, _, _, barres, n = self._fenetre(k)
         return random_mask(barres, n, self.rng, self.p_partiel, self.L)
 
+    def _transposer(self, x):
+        lignes = np.flatnonzero(x[1].any(axis=1))           # hauteurs utilisées (calque de tenue)
+        if len(lignes) == 0:
+            return x
+        t = self.transposition
+        bas, haut = max(-t, -lignes[0]), min(t - 1, N_PITCHES - 1 - lignes[-1])
+        d = int(self.rng.integers(bas, haut + 1))           # décalage en demi-tons (0 toujours permis)
+        return np.roll(x, d, axis=1)                        # aucune note ne traverse le bord : roll = décalage
+
     def __getitem__(self, k):
         x, metrique, valide, barres, n = self._fenetre(k)
         if self.masques is not None:
             masque = self.masques[k]
         else:
             masque = random_mask(barres, n, self.rng, self.p_partiel, self.L)
+        if self.transposition:
+            x = self._transposer(x)
         return (torch.from_numpy(x), torch.from_numpy(masque),
                 torch.from_numpy(metrique), torch.from_numpy(valide))
 
@@ -115,7 +131,8 @@ def sampling_weights(dataset, mode="racine"):
 
 def make_loaders(pieces, S, F, E):
     """DataLoader d'entraînement (tirage pondéré, masques neufs) et de validation (masques fixes)."""
-    train_ds = WindowDataset([p for p in pieces if p["split"] == "train"], S, F, E["graine"])
+    train_ds = WindowDataset([p for p in pieces if p["split"] == "train"], S, F, E["graine"],
+                             transposition=E.get("transposition", 0))
     val_ds = WindowDataset([p for p in pieces if p["split"] == "validation"], S, F,
                            E["graine"] + 1, masques_fixes=True)
     sampler = WeightedRandomSampler(
@@ -244,7 +261,52 @@ def train_one_epoch(model, loader, opt, device, ecretage):
 
 
 def run_name(M, E, suffixe=""):
-    return f"{M['type']}_l{M['largeur']}_c{M['n_couches']}_s{E['graine']}{suffixe}"
+    t = E.get("transposition", 0)
+    transpo = f"_t{t}" if t else ""                     # run sans transposition : nom inchangé
+    return f"{M['type']}_l{M['largeur']}_c{M['n_couches']}_s{E['graine']}{transpo}{suffixe}"
+
+
+def context_windows(dataset):
+    """Fenêtres (à masques fixes) dont la zone cachée est d'un seul bloc d'au moins une mesure,
+    avec du contexte visible des deux côtés. Renvoie la liste des numéros de fenêtre."""
+    ks = []
+    for k in range(len(dataset)):
+        _, masque, metrique, valide = dataset[k]
+        z = np.flatnonzero((masque & valide).numpy())
+        barres = np.flatnonzero(metrique[0].numpy())
+        n = int(valide.sum())
+        if (len(z) and z[-1] - z[0] + 1 == len(z) and z[0] in barres
+                and z[0] > 0 and z[-1] + 1 < n and (z[-1] + 1 in barres or z[-1] + 1 == n)):
+            ks.append(k)
+    return ks
+
+
+@torch.no_grad()
+def context_losses(model, dataset, ks, device, taille_lot=64):
+    """Perte des attaques dans la zone cachée, selon ce qu'on cache en plus.
+
+    "tout" : contexte complet ; "prefixe" / "suffixe" : ce côté caché aussi ;
+    "les_deux" : les deux côtés cachés (il ne reste que la métrique). L'écart entre "les_deux"
+    et "tout" mesure ce que le réseau tire du contexte.
+    """
+    model.eval()
+    somme = {c: 0.0 for c in ("tout", "prefixe", "suffixe", "les_deux")}
+    cases = 0
+    for a in range(0, len(ks), taille_lot):
+        lot = [dataset[k] for k in ks[a:a + taille_lot]]
+        x, masque, metrique, valide = (torch.stack(t).to(device) for t in zip(*lot))
+        zone = masque & valide
+        colonne = torch.arange(masque.shape[1], device=device)
+        debut = torch.where(zone, colonne, masque.shape[1]).min(dim=1).values[:, None]
+        fin = torch.where(zone, colonne, -1).max(dim=1).values[:, None]
+        avant, apres = (colonne < debut) & valide, (colonne > fin) & valide
+        cases += int(zone.sum()) * N_PITCHES
+        for c, m in (("tout", masque), ("prefixe", masque | avant),
+                     ("suffixe", masque | apres), ("les_deux", masque | avant | apres)):
+            logits = model(x, m, metrique, valide)[:, 0]               # attaques [B, 88, L]
+            perte = Fn.binary_cross_entropy_with_logits(logits, x[:, 0].float(), reduction="none")
+            somme[c] += float((perte * zone[:, None, :]).sum())
+    return {c: v / cases for c, v in somme.items()}
 
 
 def fit(model, train_loader, val_loader, M, E, device, nom, max_epoques=None):

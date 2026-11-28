@@ -151,8 +151,9 @@ for n, c, cf in zip(notes, cases, cases_fin):
                                         end=(cf - decalage) * DUREE_CASE))
 sortie.instruments.append(piano)
 
-dossier = DATA_DIR / "sorties"
-dossier.mkdir(exist_ok=True)
+from infilling.data import output_dir
+
+dossier = output_dir("donnees")
 sortie.write(str(dossier / "bwv846_Shi05M_quantifie.mid"))
 
 

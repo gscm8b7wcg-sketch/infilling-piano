@@ -8,16 +8,18 @@ from infilling.train import (fit, grid_densities, init_output_bias, load_config,
                              make_loaders, reference_losses, run_name)
 
 parser = argparse.ArgumentParser()
+parser.add_argument("--modele", default="modele.json", help="config du réseau dans configs/")
 parser.add_argument("--essai", action="store_true", help="une seule époque, fichiers suffixés _essai")
 args = parser.parse_args()
 
 S = load_config("representation.json")["cases_par_temps"]
 F = load_config("fenetres.json")
-M = load_model_config()
+M = load_model_config(args.modele)
 E = load_config("entrainement.json")
 device = choose_device()
 nom = run_name(M, E, "_essai" if args.essai else "")
 print("torch", torch.__version__, "| appareil", device, "| run", nom)
+print("réseau :", M)
 print("entraînement :", E)
 
 t0 = time.perf_counter()

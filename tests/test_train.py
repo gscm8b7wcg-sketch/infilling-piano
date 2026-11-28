@@ -1,6 +1,8 @@
 import torch
 
-from infilling.train import masked_loss
+import numpy as np
+
+from infilling.train import WindowDataset, masked_loss, run_name
 
 
 def lot_invente(B=4, L=192):
@@ -41,7 +43,50 @@ def test_prediction_parfaite():
     assert perte.item() < 1e-6
 
 
+def piece_inventee(bas, haut):
+    """Une pièce de 4 mesures de 4/4 (192 colonnes), notes entre les lignes bas et haut."""
+    grid = np.zeros((2, 88, 192), dtype=np.uint8)
+    for c in range(0, 192, 12):
+        ligne = bas + (c // 12) % (haut - bas + 1)
+        grid[0, ligne, c] = 1
+        grid[1, ligne, c:c + 6] = 1
+    return {"grid": grid, "debuts_mesure": [0, 48, 96, 144, 192], "fenetres": [(0, 192)]}
+
+
+def test_transposition():
+    F = {"max_temps": 16, "p_masque_partiel": 0.5}
+    p = piece_inventee(40, 50)
+    ds = WindowDataset([p], 12, F, graine=0, transposition=6)
+    decalages = set()
+    for _ in range(200):
+        x, masque, metrique, valide = ds[0]
+        lignes = np.flatnonzero(x[1].numpy().any(axis=1))
+        decalages.add(int(lignes[0]) - 40)
+        assert int(x[0].sum()) == int(p["grid"][0].sum())          # aucune note perdue
+        assert torch.equal(x[1] >= x[0], torch.ones_like(x[0], dtype=torch.bool))
+    assert decalages == set(range(-6, 6))                          # les 12 décalages, de -6 à +5
+
+    bord = piece_inventee(0, 10)                                   # notes tout en bas du clavier
+    ds = WindowDataset([bord], 12, F, graine=0, transposition=6)
+    for _ in range(100):
+        x = ds[0][0]
+        assert int(x[0].sum()) == int(bord["grid"][0].sum())
+        assert np.flatnonzero(x[1].numpy().any(axis=1))[0] >= 0
+
+    sans = WindowDataset([p], 12, F, graine=0)                     # transposition=0 : grille intacte
+    assert np.array_equal(sans[0][0].numpy(), p["grid"])
+
+
+def test_nom_de_run():
+    M = {"type": "gru", "largeur": 256, "n_couches": 2}
+    assert run_name(M, {"graine": 0}) == "gru_l256_c2_s0"
+    assert run_name(M, {"graine": 0, "transposition": 0}) == "gru_l256_c2_s0"
+    assert run_name(M, {"graine": 0, "transposition": 6}, "_essai") == "gru_l256_c2_s0_t6_essai"
+
+
 if __name__ == "__main__":
+    test_transposition()
+    test_nom_de_run()
     test_perte_ignore_le_visible()
     test_perte_reagit_au_cache()
     test_prediction_parfaite()
