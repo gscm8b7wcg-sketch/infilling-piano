@@ -83,7 +83,8 @@ for cle, m in modeles.items():
     print(f"{cle:20s} : attaques attendues {p.sum():.1f} (vraies {int(x[0][:, zone].sum())}) | "
           f"cases à p > 0,5 : {int((p > 0.5).sum())}")
 
-variantes = sample_variants(modeles["avec transposition"], x, masque, metrique, valide, n_variantes=4, graine=0)
+variantes = sample_variants(modeles["avec transposition"], x, masque, metrique, valide, n_variantes=4, graine=0,
+                            colonne="independante")       # tirage de l'étape 6 (résultats notés)
 for n, v in enumerate(variantes):
     print(f"variante {n + 1} : {int(v[0][:, zone].sum())} attaques | communes avec l'original "
           f"{shared_attacks(v, x, zone):.2f}")

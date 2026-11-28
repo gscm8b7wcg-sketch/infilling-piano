@@ -12,9 +12,9 @@ from infilling.train import load_config, load_corpus, make_loaders, run_name
 
 S = load_config("representation.json")["cases_par_temps"]
 F = load_config("fenetres.json")
-M = load_model_config()
+M = load_model_config("modele_transformer.json")       # modèle de référence depuis l'étape 5c
 E = load_config("entrainement.json")
-NOM = run_name(M, E)                                   # "gru_l256_c2_s0_t6"
+NOM = run_name(M, E)                                   # "transformer_l192_c4_s0_t6"
 
 pieces = load_corpus(S, F)
 _, val_loader = make_loaders(pieces, S, F, E)          # mêmes masques de validation que la run
@@ -80,7 +80,7 @@ plt.show()
 
 # %% Comparaison avec le réglage de départ : une seule passe, tenue au seuil 0,5
 une_passe = sample_variants(model, x, masque, metrique, valide, n_variantes=4, n_passes=1,
-                            tenue="seuil", graine=0)
+                            tenue="seuil", colonne="independante", graine=0)
 plot_variants(x, une_passe, masque, valide, barres, S,
               titres=["original"] + [f"une passe, tenue au seuil : variante {n + 1}" for n in range(4)],
               path=DOSSIER / "une_passe.png")
@@ -107,7 +107,7 @@ def chiffres(grille, zone):
     return n, secondes, np.mean(durees) if durees else 0.0
 
 
-reglages = {"une passe, tenue au seuil": dict(n_passes=1, tenue="seuil"),
+reglages = {"une passe, tenue au seuil": dict(n_passes=1, tenue="seuil", colonne="independante"),
             "une colonne par passe, tenue tirée": dict()}
 lignes = {"original": []} | {nom: [] for nom in reglages}
 for kk in choix:

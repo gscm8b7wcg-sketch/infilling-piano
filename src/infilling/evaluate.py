@@ -50,11 +50,47 @@ def harmony_stats(grille, x, zone, visible):
     return hors, frottement, voisin
 
 
-## Les quatre mesures, moyennes sur des fenêtres : l'original, puis les variantes d'un ou plusieurs modèles
-def variant_measures(modeles, dataset, ks, n_variantes=4):
-    """modeles : {nom: réseau}. Renvoie {"original" | nom: {mesure: moyenne}}."""
-    noms = ["rythme", "hors contexte", "frottement", "demi-ton voisin"]
-    res = {c: {m: [] for m in noms} for c in ["original", *modeles]}
+## Accords de la zone (au moins 2 attaques dans une colonne), en comptes à additionner sur les fenêtres :
+## colonnes jouées et accords selon la place (début de mesure, début de temps, entre les temps),
+## notes d'accord sous le do central, accords juste après une colonne-accord.
+def chord_counts(grille, zone, metrique):
+    g, met = np.asarray(grille), np.asarray(metrique)
+    c = {f"{q} {p}": 0 for p in ("barre", "temps", "entre") for q in ("jouées", "accords")}
+    c |= {"notes d'accord": 0, "graves": 0, "après accord": 0, "accord après accord": 0}
+    precedent = None
+    for col in np.flatnonzero(zone):
+        a = np.flatnonzero(g[0][:, col])
+        if len(a) == 0:
+            continue
+        accord = len(a) >= 2
+        p = "barre" if met[0, col] else ("temps" if met[1, col] else "entre")
+        c[f"jouées {p}"] += 1
+        c[f"accords {p}"] += accord
+        if accord:
+            c["notes d'accord"] += len(a)
+            c["graves"] += int((a < 39).sum())               # ligne 39 = do central (MIDI 60)
+        if precedent:
+            c["après accord"] += 1
+            c["accord après accord"] += accord
+        precedent = accord
+    return c
+
+
+MESURES = ["attaques", "rythme", "hors contexte", "frottement", "demi-ton voisin",
+           "accords barre", "accords temps", "accords entre", "graves", "accord après accord"]
+
+
+## Les mesures, sur des fenêtres : l'original, puis les variantes de chaque tirage
+def variant_measures(modeles, dataset, ks, n_variantes=4, reglages=None):
+    """modeles : {nom: réseau} ; reglages : {nom: arguments de sample_variants} (facultatif).
+    Renvoie {"original" | nom: {mesure: valeur}} :
+    attaques = nombre moyen d'attaques dans la zone ; rythme, hors contexte, frottement, demi-ton voisin =
+    moyennes par grille ; accords barre / temps / entre = part des colonnes jouées qui sont des accords ;
+    graves = part des notes d'accord sous le do central ; accord après accord = part des colonnes jouées
+    qui suivent un accord et sont elles-mêmes un accord."""
+    reglages = reglages or {}
+    moy = {c: {m: [] for m in MESURES[:5]} for c in ["original", *modeles]}
+    cpt = {c: {} for c in ["original", *modeles]}
     for k in ks:
         x, masque, metrique, valide = dataset[k]
         zone = (masque & valide).numpy()
@@ -63,14 +99,27 @@ def variant_measures(modeles, dataset, ks, n_variantes=4):
         n = int(valide.sum())
         grilles = {"original": [x]}
         for nom, m in modeles.items():
-            grilles[nom] = list(sample_variants(m, x, masque, metrique, valide, n_variantes, graine=int(k)))
+            grilles[nom] = list(sample_variants(m, x, masque, metrique, valide, n_variantes,
+                                                graine=int(k), **reglages.get(nom, {})))
         for c, gs in grilles.items():
             for g in gs:
+                moy[c]["attaques"].append(int(np.asarray(g)[0][:, zone].sum()))
                 r = rhythm_similarity(g, x, zone, barres, n)
                 h = harmony_stats(g, x, zone, visible)
                 if r is not None:
-                    res[c]["rythme"].append(r)
+                    moy[c]["rythme"].append(r)
                 if h is not None:
-                    for m, v in zip(noms[1:], h):
-                        res[c][m].append(v)
-    return {c: {m: float(np.mean(v)) for m, v in d.items()} for c, d in res.items()}
+                    for m, v in zip(MESURES[2:5], h):
+                        moy[c][m].append(v)
+                for m, v in chord_counts(g, zone, metrique).items():
+                    cpt[c][m] = cpt[c].get(m, 0) + v
+    out = {}
+    for c in moy:
+        d = {m: float(np.mean(v)) for m, v in moy[c].items()}
+        k_ = cpt[c]
+        for p in ("barre", "temps", "entre"):
+            d[f"accords {p}"] = k_[f"accords {p}"] / max(k_[f"jouées {p}"], 1)
+        d["graves"] = k_["graves"] / max(k_["notes d'accord"], 1)
+        d["accord après accord"] = k_["accord après accord"] / max(k_["après accord"], 1)
+        out[c] = d
+    return out

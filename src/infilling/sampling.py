@@ -24,9 +24,40 @@ def clean_holds(grille, zone):
     return grille
 
 
+## Classe de hauteur (do, do#, ...) de chaque ligne de la grille, à une constante près
+CLASSE = torch.arange(88) % 12
+
+
+def _voisines(present):
+    """present : [12] bool -> classes à un demi-ton d'une classe présente."""
+    return present.roll(1) | present.roll(-1)
+
+
+## Une colonne, notes choisies une par une (étape 6b) : n hauteurs tirées au hasard selon leur
+## probabilité, sans remise ; une hauteur à un demi-ton (toutes octaves) d'une note qui sonne
+## déjà ou d'une note déjà choisie est refusée. S'il ne reste rien de permis : moins de notes.
+def choose_column(p, n, sonne, generator=None):
+    """p : [88] probabilités d'attaque ; n : nombre de notes ; sonne : [88] bool (notes tenues).
+    Renvoie [88] bool : les attaques choisies."""
+    choisi = torch.zeros(88, dtype=torch.bool)
+    present = torch.zeros(12, dtype=torch.bool)
+    present[CLASSE[sonne]] = True
+    interdit = _voisines(present)
+    for _ in range(n):
+        w = p * ~interdit[CLASSE] * ~choisi
+        if w.sum() <= 0:
+            break
+        q = int(torch.multinomial(w, 1, generator=generator))
+        choisi[q] = True
+        present[CLASSE[q]] = True
+        interdit = _voisines(present)
+    return choisi
+
+
 @torch.no_grad()
 def sample_variants(model, x, masque, metrique, valide, n_variantes=4, n_passes=None,
-                    temperature=1.0, tenue="tirage", seuil_tenue=0.5, graine=0):
+                    temperature=1.0, tenue="tirage", seuil_tenue=0.5, colonne="une_par_une",
+                    graine=0):
     """N variantes de la zone cachée d'une fenêtre.
 
     x [2, 88, L] uint8, masque [L] bool, metrique [2, L], valide [L] bool (une fenêtre, sur le CPU).
@@ -36,9 +67,13 @@ def sample_variants(model, x, masque, metrique, valide, n_variantes=4, n_passes=
     Attaques tirées au hasard (probabilité = sigmoid(logits / température)).
     Tenue : tenue = "tirage" -> tirée au hasard avec sa probabilité (réglage retenu) ;
     tenue = "seuil" -> probabilité de tenue > seuil_tenue.
+    Colonne : colonne = "une_par_une" (réglage retenu, étape 6b) -> nombre de notes tiré à pile ou face,
+    puis hauteurs choisies une par une, sans demi-ton contre ce qui sonne (choose_column) ;
+    colonne = "independante" -> chaque hauteur tirée à pile ou face (étape 6).
     Renvoie [N, 2, 88, L] uint8 : les cases visibles sont celles de x, la zone est remplie.
     """
     assert tenue in ("tirage", "seuil")
+    assert colonne in ("independante", "une_par_une")
     model.eval()
     device = next(model.parameters()).device
     g = torch.Generator().manual_seed(graine)
@@ -64,6 +99,12 @@ def sample_variants(model, x, masque, metrique, valide, n_variantes=4, n_passes=
             ten = (p_ten > seuil_tenue).to(torch.uint8)
         for v in range(N):
             cols = ordres[v][fait:fait + n_col]
+            if colonne == "une_par_une":
+                for c in cols:
+                    avant = grille[v, 1, :, c - 1].bool() if c > 0 else torch.zeros(88, dtype=torch.bool)
+                    sonne = ten[v][:, c].bool() & avant          # notes qui continuent dans la colonne
+                    n = int(attaque[v][:, c].sum())
+                    attaque[v][:, c] = choose_column(p_att[v][:, c], n, sonne, g).to(torch.uint8)
             grille[v, 0, :, cols] = attaque[v][:, cols]
             grille[v, 1, :, cols] = ten[v][:, cols] | attaque[v][:, cols]
             cache[v, cols] = False

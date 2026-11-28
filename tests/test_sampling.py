@@ -2,8 +2,8 @@ import numpy as np
 import torch
 
 from infilling.model import InfillGRU
-from infilling.sampling import (chain_grids, clean_holds, reveal_schedule, sample_variants,
-                                shared_attacks)
+from infilling.sampling import (chain_grids, choose_column, clean_holds, reveal_schedule,
+                                sample_variants, shared_attacks)
 
 
 def fenetre_inventee(L=192):
@@ -100,6 +100,38 @@ def test_bout_a_bout():
     assert [b["type"] for b in temps[len(beats):len(beats) + 6]] == ["db", "b", "b"] * 2
 
 
+def sans_demi_ton(colonne_bool):
+    """True si aucune paire de notes de la colonne n'est à un demi-ton (toutes octaves)."""
+    cl = set((np.flatnonzero(colonne_bool) % 12).tolist())
+    return all((c + 1) % 12 not in cl for c in cl)
+
+
+def test_colonne_une_par_une():
+    g = torch.Generator().manual_seed(0)
+    p = torch.full((88,), 0.1)
+    for _ in range(50):
+        c = choose_column(p, 3, torch.zeros(88, dtype=torch.bool), g)
+        assert int(c.sum()) == 3 and sans_demi_ton(c.numpy())
+    sonne = torch.zeros(88, dtype=torch.bool)
+    sonne[40] = True                                           # une note tenue
+    for _ in range(50):
+        c = choose_column(p, 4, sonne, g)
+        assert sans_demi_ton((c | sonne).numpy())              # rien à un demi-ton de la note tenue
+    p_seul = torch.zeros(88)
+    p_seul[[40, 41]] = 0.5                                     # deux touches voisines seulement
+    assert int(choose_column(p_seul, 2, torch.zeros(88, dtype=torch.bool), g).sum()) == 1
+
+
+def test_variantes_une_par_une():
+    x, masque, metrique, valide = fenetre_inventee()
+    v = sample_variants(petit_modele(), x, masque, metrique, valide, n_variantes=3, colonne="une_par_une")
+    assert torch.equal(v[..., ~masque], x[None].repeat(3, 1, 1, 1)[..., ~masque])
+    assert torch.all(v[:, 1] >= v[:, 0])
+    assert v[:, 0][..., masque].sum() > 0
+    zone = np.flatnonzero((masque & valide).numpy())
+    assert all(sans_demi_ton(v[i, 0, :, c].numpy()) for i in range(3) for c in zone)
+
+
 if __name__ == "__main__":
     test_calendrier()
     test_visible_inchange_et_attaque_tenue()
@@ -107,4 +139,6 @@ if __name__ == "__main__":
     test_tenue_orpheline_retiree()
     test_attaques_communes()
     test_bout_a_bout()
+    test_colonne_une_par_une()
+    test_variantes_une_par_une()
     print("test_sampling : OK")

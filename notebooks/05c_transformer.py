@@ -71,7 +71,8 @@ for cle, m in modeles.items():
 # rythme : ressemblance de la mesure cachée avec la mesure visible la plus proche (plus haut = plus de répétition)
 # hors contexte / frottement / demi-ton voisin : part des attaques concernées (plus bas = mieux)
 choix = np.random.default_rng(0).choice(ks, 150, replace=False)
-mesures = variant_measures(modeles, val_ds, choix)
+mesures = variant_measures(modeles, val_ds, choix,              # tirage de l'étape 6 (résultats notés)
+                           reglages={cle: {"colonne": "independante"} for cle in modeles})
 print(f"{'':12s} {'rythme':>8s} {'hors contexte':>14s} {'frottement':>11s} {'demi-ton voisin':>16s}")
 for cle, d in mesures.items():
     print(f"{cle:12s} {d['rythme']:8.2f} {d['hors contexte']:14.3f} {d['frottement']:11.3f} {d['demi-ton voisin']:16.3f}")
@@ -88,7 +89,8 @@ for k in (25, 31, 36):
           f"| colonnes cachées {np.flatnonzero(zone)[[0, -1]].tolist()}")
     for cle, m in modeles.items():
         dossier = output_dir(NOMS[cle], f"fenetre_{k:03d}")
-        variantes = sample_variants(m, x, masque, metrique, valide, n_variantes=4, graine=0)
+        variantes = sample_variants(m, x, masque, metrique, valide, n_variantes=4, graine=0,
+                                    colonne="independante")
         print(f"  {cle:12s} : attaques {[int(v[0][:, zone].sum()) for v in variantes]} "
               f"(vraies {int(x[0][:, zone].sum())}) | communes avec l'original "
               f"{[round(shared_attacks(v, x, zone), 2) for v in variantes]}")
