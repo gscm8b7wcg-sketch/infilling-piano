@@ -18,16 +18,18 @@ def choose_device():
     return torch.device("mps" if torch.backends.mps.is_available() else "cpu")
 
 
-def prepare_input(x, masque, metrique, valide):
+def prepare_input(x, masque, metrique, valide, ancrages=None):
     """Construit l'entrée du réseau, colonne par colonne.
 
     x        : [B, 2, 88, L]  grille complète (0/1, uint8 ou float)
     masque   : [B, L]         True = colonne cachée
     metrique : [B, 2, L]      débuts de mesure, débuts de temps
     valide   : [B, L]         True = vraie colonne, False = remplissage
-    Renvoie  : [B, L, 180]    float32
+    ancrages : [B, 88, L]     facultatif (étape 7) : attaques imposées dans les colonnes cachées ;
+                              ajoute 88 canaux (gardés seulement dans les colonnes cachées)
+    Renvoie  : [B, L, 180]    float32 ([B, L, 268] avec ancrages)
 
-    le réseau ne voit jamais ce qu'il doit deviner.
+    le réseau ne voit jamais ce qu'il doit deviner (sauf les ancrages, qui sont donnés).
     """
     B, C, P, L = x.shape
     masque = masque.bool()
@@ -42,7 +44,9 @@ def prepare_input(x, masque, metrique, valide):
             valide.float()[:, None, :],                  
         ],
         dim=1,
-    )                                                   
+    )
+    if ancrages is not None:
+        canaux = torch.cat([canaux, ancrages.float() * masque.float()[:, None, :]], dim=1)
     return canaux.transpose(1, 2).contiguous()           # [B, L, 180] : une ligne par colonne
 
 
@@ -62,7 +66,9 @@ class InfillGRU(nn.Module):
         )
         self.sortie = nn.Linear(2 * largeur, self.n_sortie)
 
-    def forward(self, x, masque, metrique, valide):
+    ancrages = False                                      # le GRU ne lit pas de calque d'ancrages
+
+    def forward(self, x, masque, metrique, valide, ancrages=None):
         h = prepare_input(x, masque, metrique, valide)    # [B, L, 180]
         h = self.entree(h)                                # [B, L, 256]
         h, _ = self.gru(h)                                # [B, L, 512] (deux sens collés)
@@ -81,8 +87,9 @@ class InfillTransformer(nn.Module):
     """
 
     def __init__(self, n_entree=180, largeur=192, n_couches=4, n_tetes=4, ff=768, dropout=0.1,
-                 longueur_max=192):
+                 longueur_max=192, ancrages=False):
         super().__init__()
+        self.ancrages = ancrages                          # étape 7 : lit un calque d'ancrages en plus
         self.n_sortie = N_CALQUES * N_PITCHES             # 176
         self.entree = nn.Linear(n_entree, largeur)
         self.position = nn.Parameter(torch.randn(1, longueur_max, largeur) * 0.02)
@@ -99,8 +106,11 @@ class InfillTransformer(nn.Module):
         self.norme = nn.LayerNorm(largeur)                # avec norm_first, la dernière sortie n'est pas normalisée
         self.sortie = nn.Linear(largeur, self.n_sortie)
 
-    def forward(self, x, masque, metrique, valide):
-        h = prepare_input(x, masque, metrique, valide)    # [B, L, 180]
+    def forward(self, x, masque, metrique, valide, ancrages=None):
+        if self.ancrages and ancrages is None:
+            ancrages = torch.zeros_like(x[:, 0])          # aucun ancrage
+        h = prepare_input(x, masque, metrique, valide,
+                          ancrages if self.ancrages else None)   # [B, L, 180] ou [B, L, 268]
         L = h.shape[1]
         h = self.entree(h) + self.position[:, :L]         # [B, L, 192]
         h = self.encodeur(h, src_key_padding_mask=~valide.bool())   # True = colonne ignorée
@@ -112,15 +122,18 @@ class InfillTransformer(nn.Module):
 
 ## Construit le réesau décrit par la config 
 def build_model(cfg):
-    attendu = N_CALQUES * N_PITCHES + N_CANAUX_EXTRA
+    ancrages = cfg.get("ancrages", False)
+    attendu = N_CALQUES * N_PITCHES + N_CANAUX_EXTRA + (N_PITCHES if ancrages else 0)
     assert cfg["n_entree"] == attendu, (
-        f"n_entree = {cfg['n_entree']}, attendu {attendu} (176 cases + masque + metrique + valide)"
+        f"n_entree = {cfg['n_entree']}, attendu {attendu} (176 cases + masque + metrique + valide"
+        f"{' + 88 ancrages' if ancrages else ''})"
     )
+    assert not (ancrages and cfg["type"] != "transformer"), "ancrages : transformer seulement"
     if cfg["type"] == "gru":
         return InfillGRU(cfg["n_entree"], cfg["largeur"], cfg["n_couches"], cfg["dropout"])
     if cfg["type"] == "transformer":
         return InfillTransformer(cfg["n_entree"], cfg["largeur"], cfg["n_couches"], cfg["n_tetes"],
-                                 cfg["ff"], cfg["dropout"])
+                                 cfg["ff"], cfg["dropout"], ancrages=ancrages)
     raise ValueError(f"type de réseau inconnu : {cfg['type']}")
 
 ## Nombre de reglages 

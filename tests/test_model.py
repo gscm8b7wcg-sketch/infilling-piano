@@ -60,8 +60,27 @@ def test_configs():
         print(f"{nom:24s} : {count_parameters(model):,} réglages")
 
 
+def test_calque_d_ancrages():
+    x, masque, metrique, valide = fenetre_inventee()
+    anc = torch.zeros(4, 88, 192, dtype=torch.bool)
+    anc[:, 40, 60] = True                                         # une note imposée dans la zone
+    anc[:, 40, 10] = True                                         # hors zone : doit être ignorée
+    e = prepare_input(x, masque, metrique, valide, anc)
+    assert e.shape == (4, 192, 268)
+    assert torch.all(e[:, 60, 180 + 40] == 1) and e[:, 10, 180 + 40].sum() == 0
+    model = InfillTransformer(n_entree=268, largeur=32, n_couches=2, n_tetes=4, ff=64, ancrages=True).eval()
+    with torch.no_grad():
+        ref = model(x, masque, metrique, valide, anc)
+        x_cache = x.clone()
+        x_cache[:, :, :, 48:96] = 1 - x_cache[:, :, :, 48:96]
+        assert torch.equal(model(x_cache, masque, metrique, valide, anc), ref)   # pas de fuite
+        assert not torch.equal(model(x, masque, metrique, valide), ref)          # l'ancrage compte
+    assert count_parameters(build_model(load_model_config("modele_transformer_ancrages.json"))) > 0
+
+
 if __name__ == "__main__":
     test_formes_et_fuite()
     test_transformer_ignore_le_remplissage()
     test_configs()
+    test_calque_d_ancrages()
     print("test_model : OK")

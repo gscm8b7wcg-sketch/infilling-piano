@@ -146,18 +146,36 @@ def make_loaders(pieces, S, F, E):
     return train_loader, val_loader
 
 
-def masked_loss(logits, x, masque, valide):
+def masked_loss(logits, x, masque, valide, exclure=None):
     """Entropie croisée sur les cases cachées et valides.
 
     Moyenne sur chaque calque séparément, puis somme des deux calques.
+    exclure : [B, 88, L] bool facultatif (étape 7) : cases d'attaque données en entrée (ancrages),
+              retirées de la perte des attaques.
     Renvoie (perte totale, tenseur [2] : perte des attaques, perte de la tenue).
     """
     zone = (masque & valide).float()                                    # [B, L]
+    poids = zone[:, None, None, :].expand(-1, 2, N_PITCHES, -1).clone()  # [B, 2, 88, L]
+    if exclure is not None:
+        poids[:, 0] *= ~exclure
     par_case = Fn.binary_cross_entropy_with_logits(logits, x.float(), reduction="none")
-    somme = (par_case * zone[:, None, None, :]).sum(dim=(0, 2, 3))      # [2]
-    n_cases = (zone.sum() * N_PITCHES).clamp(min=1)
-    par_calque = somme / n_cases
+    somme = (par_case * poids).sum(dim=(0, 2, 3))                       # [2]
+    par_calque = somme / poids.sum(dim=(0, 2, 3)).clamp(min=1)
     return par_calque.sum(), par_calque
+
+
+def draw_anchors(x, masque, valide, part_max, p_aucun):
+    """Ancrages d'entraînement (étape 7) : [B, 88, L] bool, de vraies attaques des colonnes cachées.
+
+    Pour chaque fenêtre, une part tirée entre 0 et part_max des vraies attaques de la zone est révélée ;
+    avec la probabilité p_aucun, aucune (le réseau doit rester bon sans ancrage).
+    """
+    B, device = x.shape[0], x.device
+    part = torch.rand(B, device=device) * part_max
+    part = torch.where(torch.rand(B, device=device) < p_aucun, torch.zeros_like(part), part)
+    zone = (masque & valide)[:, None, :]
+    tirage = torch.rand(x[:, 0].shape, device=device) < part[:, None, None]
+    return x[:, 0].bool() & zone & tirage
 
 
 def grid_densities(pieces):
@@ -242,15 +260,19 @@ def evaluate(model, loader, device):
     }
 
 
-def train_one_epoch(model, loader, opt, device, ecretage):
-    """Une époque : pour chaque lot, prédire, mesurer l'erreur sur la zone cachée, corriger."""
+def train_one_epoch(model, loader, opt, device, ecretage, ancrages=None):
+    """Une époque : pour chaque lot, prédire, mesurer l'erreur sur la zone cachée, corriger.
+    ancrages : {"part_max", "p_aucun"} ; utilisé seulement si le réseau lit un calque d'ancrages."""
     model.train()
     total = 0.0
     barre = tqdm(loader, leave=False, desc="entraînement")
     for k, lot in enumerate(barre, start=1):
         x, masque, metrique, valide = [t.to(device) for t in lot]
-        logits = model(x, masque, metrique, valide)
-        perte, _ = masked_loss(logits, x, masque, valide)
+        anc = None
+        if getattr(model, "ancrages", False):
+            anc = draw_anchors(x, masque, valide, ancrages["part_max"], ancrages["p_aucun"])
+        logits = model(x, masque, metrique, valide, anc)
+        perte, _ = masked_loss(logits, x, masque, valide, exclure=anc)
         opt.zero_grad()
         perte.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), ecretage)
@@ -263,7 +285,8 @@ def train_one_epoch(model, loader, opt, device, ecretage):
 def run_name(M, E, suffixe=""):
     t = E.get("transposition", 0)
     transpo = f"_t{t}" if t else ""                     # run sans transposition : nom inchangé
-    return f"{M['type']}_l{M['largeur']}_c{M['n_couches']}_s{E['graine']}{transpo}{suffixe}"
+    anc = "_a" if M.get("ancrages") else ""             # réseau qui lit un calque d'ancrages (étape 7)
+    return f"{M['type']}_l{M['largeur']}_c{M['n_couches']}_s{E['graine']}{transpo}{anc}{suffixe}"
 
 
 def context_windows(dataset):
@@ -327,7 +350,7 @@ def fit(model, train_loader, val_loader, M, E, device, nom, max_epoques=None):
     sans_progres = 0
     for epoque in range(1, max_epoques + 1):
         t0 = time.perf_counter()
-        perte_train = train_one_epoch(model, train_loader, opt, device, E["ecretage"])
+        perte_train = train_one_epoch(model, train_loader, opt, device, E["ecretage"], E.get("ancrages"))
         mesures = evaluate(model, val_loader, device)
         duree = time.perf_counter() - t0
 

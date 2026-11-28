@@ -1,7 +1,11 @@
 ### Mesures musicales des variantes (étape 5c, réutilisées à l'étape 9)
 import numpy as np
 
-from infilling.sampling import sample_variants
+import torch
+import torch.nn.functional as Fn
+
+from infilling.representation import grid_to_notes
+from infilling.sampling import anchor_cells, sample_variants, shared_attacks
 
 CLASSE = np.arange(88) % 12          # classe de hauteur de chaque ligne (à une constante près)
 
@@ -76,20 +80,38 @@ def chord_counts(grille, zone, metrique):
     return c
 
 
-MESURES = ["attaques", "rythme", "hors contexte", "frottement", "demi-ton voisin",
+## Ancrages tirés dans l'original (étape 7) : n vraies notes au hasard par mesure touchée par la zone,
+## parmi celles qui commencent dans la zone ; durée = vraie durée. Renvoie [(hauteur MIDI, colonne, durée)].
+def anchors_from_original(x, zone, barres, n_par_mesure, rng):
+    zone = np.asarray(zone, dtype=bool)
+    notes = [(h, a, b - a) for h, a, b in grid_to_notes(np.asarray(x)) if zone[a]]
+    bornes = list(barres) + [len(zone)]
+    ancrages = []
+    for a, b in zip(bornes, bornes[1:]):
+        dedans = [n for n in notes if a <= n[1] < b]
+        if dedans and n_par_mesure:
+            choix = rng.choice(len(dedans), min(n_par_mesure, len(dedans)), replace=False)
+            ancrages += [dedans[i] for i in sorted(choix)]
+    return ancrages
+
+
+MESURES = ["communes", "attaques", "rythme", "hors contexte", "frottement", "demi-ton voisin",
            "accords barre", "accords temps", "accords entre", "graves", "accord après accord"]
 
 
 ## Les mesures, sur des fenêtres : l'original, puis les variantes de chaque tirage
-def variant_measures(modeles, dataset, ks, n_variantes=4, reglages=None):
-    """modeles : {nom: réseau} ; reglages : {nom: arguments de sample_variants} (facultatif).
+def variant_measures(modeles, dataset, ks, n_variantes=4, reglages=None, ancrages_par_mesure=0):
+    """modeles : {nom: réseau} ; reglages : {nom: arguments de sample_variants} (facultatif) ;
+    ancrages_par_mesure : vraies notes imposées par mesure touchée par la zone (tirées avec la graine k).
     Renvoie {"original" | nom: {mesure: valeur}} :
+    communes = attaques communes avec l'original, ancrages non comptés (Dice) ; respect = part des
+    ancrages présents dans les variantes ;
     attaques = nombre moyen d'attaques dans la zone ; rythme, hors contexte, frottement, demi-ton voisin =
     moyennes par grille ; accords barre / temps / entre = part des colonnes jouées qui sont des accords ;
     graves = part des notes d'accord sous le do central ; accord après accord = part des colonnes jouées
     qui suivent un accord et sont elles-mêmes un accord."""
     reglages = reglages or {}
-    moy = {c: {m: [] for m in MESURES[:5]} for c in ["original", *modeles]}
+    moy = {c: {m: [] for m in MESURES[:6] + ["respect"]} for c in ["original", *modeles]}
     cpt = {c: {} for c in ["original", *modeles]}
     for k in ks:
         x, masque, metrique, valide = dataset[k]
@@ -97,25 +119,30 @@ def variant_measures(modeles, dataset, ks, n_variantes=4, reglages=None):
         visible = (~masque & valide).numpy()
         barres = np.flatnonzero(metrique[0].numpy())
         n = int(valide.sum())
+        ancrages = anchors_from_original(x, zone, barres, ancrages_par_mesure, np.random.default_rng(int(k)))
+        force_att = anchor_cells(ancrages, zone)[0]
         grilles = {"original": [x]}
         for nom, m in modeles.items():
-            grilles[nom] = list(sample_variants(m, x, masque, metrique, valide, n_variantes,
-                                                graine=int(k), **reglages.get(nom, {})))
+            grilles[nom] = list(sample_variants(m, x, masque, metrique, valide, n_variantes, graine=int(k),
+                                                ancrages=ancrages, **reglages.get(nom, {})))
         for c, gs in grilles.items():
             for g in gs:
+                moy[c]["communes"].append(shared_attacks(torch.as_tensor(np.asarray(g)), x, zone, force_att))
+                if ancrages:
+                    moy[c]["respect"].append(float(torch.as_tensor(np.asarray(g))[0].bool()[force_att].float().mean()))
                 moy[c]["attaques"].append(int(np.asarray(g)[0][:, zone].sum()))
                 r = rhythm_similarity(g, x, zone, barres, n)
                 h = harmony_stats(g, x, zone, visible)
                 if r is not None:
                     moy[c]["rythme"].append(r)
                 if h is not None:
-                    for m, v in zip(MESURES[2:5], h):
+                    for m, v in zip(MESURES[3:6], h):
                         moy[c][m].append(v)
                 for m, v in chord_counts(g, zone, metrique).items():
                     cpt[c][m] = cpt[c].get(m, 0) + v
     out = {}
     for c in moy:
-        d = {m: float(np.mean(v)) for m, v in moy[c].items()}
+        d = {m: float(np.mean(v)) if v else float("nan") for m, v in moy[c].items()}
         k_ = cpt[c]
         for p in ("barre", "temps", "entre"):
             d[f"accords {p}"] = k_[f"accords {p}"] / max(k_[f"jouées {p}"], 1)
@@ -123,3 +150,38 @@ def variant_measures(modeles, dataset, ks, n_variantes=4, reglages=None):
         d["accord après accord"] = k_["accord après accord"] / max(k_["après accord"], 1)
         out[c] = d
     return out
+
+
+## Le réseau se sert-il des ancrages ? Perte des attaques sur les cases cachées hors ancrages
+## (colonnes sans ancrage), une seule passe, sans puis avec ancrages. Réseau à calque d'ancrages :
+## ancrages donnés par le calque ; sinon : colonnes d'ancrage révélées avec l'ancrage seul.
+@torch.no_grad()
+def anchor_losses(model, dataset, ks, n_par_mesure):
+    somme = {"sans": 0.0, "avec": 0.0}
+    cases = 0
+    for k in ks:
+        x, masque, metrique, valide = dataset[k]
+        zone = (masque & valide).numpy()
+        barres = np.flatnonzero(metrique[0].numpy())
+        ancrages = anchors_from_original(x, zone, barres, n_par_mesure, np.random.default_rng(int(k)))
+        fa, ft, _ = anchor_cells(ancrages, zone)
+        cols = fa.any(dim=0)
+        reste = torch.from_numpy(zone) & ~cols                     # colonnes cachées dans les deux cas
+        cible = x[0].float()[:, reste]
+
+        def perte(xx, mm, anc=None):
+            lg = model(xx[None], mm[None], metrique[None], valide[None],
+                       None if anc is None else anc[None])[0, 0][:, reste]
+            return float(Fn.binary_cross_entropy_with_logits(lg, cible, reduction="sum"))
+
+        somme["sans"] += perte(x, masque)
+        if getattr(model, "ancrages", False):
+            somme["avec"] += perte(x, masque, fa)
+        else:
+            x2 = x.clone()
+            x2[:, :, cols] = 0
+            x2[0][fa] = 1
+            x2[1][ft & cols[None, :]] = 1
+            somme["avec"] += perte(x2, masque & ~cols)
+        cases += cible.numel()
+    return {c: s / cases for c, s in somme.items()}

@@ -132,6 +132,38 @@ def test_variantes_une_par_une():
     assert all(sans_demi_ton(v[i, 0, :, c].numpy()) for i in range(3) for c in zone)
 
 
+def test_ancrages_respectes():
+    x, masque, metrique, valide = fenetre_inventee()            # zone : colonnes 48 à 95
+    ancrages = [(60, 50, 6), (72, 60, 80)]                       # la 2e déborde : coupée à la colonne 95
+    for colonne in ("independante", "une_par_une"):
+        v = sample_variants(petit_modele(), x, masque, metrique, valide, n_variantes=4,
+                            colonne=colonne, ancrages=ancrages, graine=1)
+        assert torch.equal(v[..., ~masque], x[None].repeat(4, 1, 1, 1)[..., ~masque])
+        for h, c, d in ancrages:
+            q, fin = h - 21, min(c + d, 96)
+            assert torch.all(v[:, 0, q, c] == 1)                       # attaque imposée
+            assert torch.all(v[:, 1, q, c:fin] == 1)                   # tenue sur toute la durée
+            assert torch.all(v[:, 0, q, c + 1:fin] == 0)               # pas de nouvelle attaque pendant la note
+        if colonne == "une_par_une":
+            assert all(sans_demi_ton(v[i, 0, :, 50].numpy()) for i in range(4))
+    from infilling.model import InfillTransformer                  # réseau qui lit les ancrages
+    torch.manual_seed(0)
+    m = InfillTransformer(n_entree=268, largeur=32, n_couches=2, n_tetes=4, ff=64, ancrages=True).eval()
+    v = sample_variants(m, x, masque, metrique, valide, n_variantes=4, ancrages=ancrages, graine=1)
+    for h, c, d in ancrages:
+        assert torch.all(v[:, 0, h - 21, c] == 1) and torch.all(v[:, 1, h - 21, c:min(c + d, 96)] == 1)
+
+
+def test_ancrages_tires_dans_l_original():
+    from infilling.evaluate import anchors_from_original
+    x, masque, metrique, valide = fenetre_inventee()
+    zone = (masque & valide).numpy()
+    barres = np.flatnonzero(metrique[0].numpy())
+    a = anchors_from_original(x, zone, barres, 2, np.random.default_rng(0))
+    assert len(a) == 2 and all(48 <= c < 96 and x[0, h - 21, c] == 1 for h, c, _ in a)
+    assert anchors_from_original(x, zone, barres, 0, np.random.default_rng(0)) == []
+
+
 if __name__ == "__main__":
     test_calendrier()
     test_visible_inchange_et_attaque_tenue()
@@ -141,4 +173,6 @@ if __name__ == "__main__":
     test_bout_a_bout()
     test_colonne_une_par_une()
     test_variantes_une_par_une()
+    test_ancrages_respectes()
+    test_ancrages_tires_dans_l_original()
     print("test_sampling : OK")

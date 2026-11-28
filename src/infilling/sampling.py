@@ -57,7 +57,7 @@ def choose_column(p, n, sonne, generator=None):
 @torch.no_grad()
 def sample_variants(model, x, masque, metrique, valide, n_variantes=4, n_passes=None,
                     temperature=1.0, tenue="tirage", seuil_tenue=0.5, colonne="une_par_une",
-                    graine=0):
+                    ancrages=None, graine=0):
     """N variantes de la zone cachée d'une fenêtre.
 
     x [2, 88, L] uint8, masque [L] bool, metrique [2, L], valide [L] bool (une fenêtre, sur le CPU).
@@ -70,6 +70,10 @@ def sample_variants(model, x, masque, metrique, valide, n_variantes=4, n_passes=
     Colonne : colonne = "une_par_une" (réglage retenu, étape 6b) -> nombre de notes tiré à pile ou face,
     puis hauteurs choisies une par une, sans demi-ton contre ce qui sonne (choose_column) ;
     colonne = "independante" -> chaque hauteur tirée à pile ou face (étape 6).
+    Ancrages (étape 7) : liste de (hauteur MIDI, colonne d'attaque, durée en cases), attaque dans la zone.
+    Leurs colonnes d'attaque sont écrites en premier ; la note est imposée, tenue sur sa durée
+    (coupée à la fin de la zone), sans autre attaque de la même hauteur pendant ce temps ;
+    les autres notes de ces colonnes évitent le demi-ton contre elle (mode une_par_une).
     Renvoie [N, 2, 88, L] uint8 : les cases visibles sont celles de x, la zone est remplie.
     """
     assert tenue in ("tirage", "seuil")
@@ -85,11 +89,23 @@ def sample_variants(model, x, masque, metrique, valide, n_variantes=4, n_passes=
     grille[..., torch.from_numpy(zone)] = 0
     cache = torch.from_numpy(zone)[None].repeat(N, 1)                      # [N, L] encore à écrire
     ordres = [colonnes[torch.randperm(len(colonnes), generator=g).numpy()] for _ in range(N)]
+    force_att, force_ten, bloque = anchor_cells(ancrages or [], zone)    # [88, L] bool chacun
+    if ancrages:                                                         # colonnes d'ancrage d'abord
+        premier = force_att.any(dim=0).numpy()
+        ordres = [np.concatenate([o[premier[o]], o[~premier[o]]]) for o in ordres]
+    # réseau qui lit un calque d'ancrages (étape 7, version apprise) : on le lui donne
+    calque = force_att[None].repeat(N, 1, 1) if getattr(model, "ancrages", False) and ancrages else None
+    voisin_ancrage = torch.zeros(88, len(zone), dtype=torch.bool)       # hauteurs à un demi-ton d'un ancrage
+    for c in np.flatnonzero(force_ten.any(dim=0).numpy()):
+        present = torch.zeros(12, dtype=torch.bool)
+        present[CLASSE[force_ten[:, c]]] = True
+        voisin_ancrage[:, c] = _voisines(present)[CLASSE] & ~force_ten[:, c]
     met, val = metrique[None].repeat(N, 1, 1), valide[None].repeat(N, 1)
 
     fait = 0
     for n_col in reveal_schedule(len(colonnes), n_passes or len(colonnes)):
-        logits = model(grille.to(device), cache.to(device), met.to(device), val.to(device)).cpu()
+        logits = model(grille.to(device), cache.to(device), met.to(device), val.to(device),
+                       None if calque is None else calque.to(device)).cpu()
         p_att = torch.sigmoid(logits[:, 0] / temperature)                # [N, 88, L]
         p_ten = torch.sigmoid(logits[:, 1])
         attaque = torch.bernoulli(p_att, generator=g).to(torch.uint8)
@@ -101,10 +117,15 @@ def sample_variants(model, x, masque, metrique, valide, n_variantes=4, n_passes=
             cols = ordres[v][fait:fait + n_col]
             if colonne == "une_par_une":
                 for c in cols:
+                    ten[v][voisin_ancrage[:, c], c] = 0                 # pas de tenue qui frotte avec un ancrage
                     avant = grille[v, 1, :, c - 1].bool() if c > 0 else torch.zeros(88, dtype=torch.bool)
-                    sonne = ten[v][:, c].bool() & avant          # notes qui continuent dans la colonne
-                    n = int(attaque[v][:, c].sum())
-                    attaque[v][:, c] = choose_column(p_att[v][:, c], n, sonne, g).to(torch.uint8)
+                    sonne = (ten[v][:, c].bool() & avant) | force_ten[:, c]  # tenues + ancrages
+                    n = max(int(attaque[v][:, c].sum()) - int(force_att[:, c].sum()), 0)
+                    p = p_att[v][:, c] * ~(bloque[:, c] | force_ten[:, c])
+                    attaque[v][:, c] = choose_column(p, n, sonne, g).to(torch.uint8)
+            if ancrages:
+                attaque[v] = (attaque[v].bool() & ~bloque | force_att).to(torch.uint8)
+                ten[v] = (ten[v].bool() | force_ten).to(torch.uint8)
             grille[v, 0, :, cols] = attaque[v][:, cols]
             grille[v, 1, :, cols] = ten[v][:, cols] | attaque[v][:, cols]
             cache[v, cols] = False
@@ -112,11 +133,36 @@ def sample_variants(model, x, masque, metrique, valide, n_variantes=4, n_passes=
     return clean_holds(grille, zone)
 
 
+## Cases des ancrages : attaques imposées, tenues imposées, attaques interdites (même hauteur pendant la note)
+def anchor_cells(ancrages, zone):
+    """ancrages : liste de (hauteur MIDI, colonne, durée) ; zone : [L] bool.
+    Renvoie trois [88, L] bool : force_att, force_ten, bloque."""
+    zone = np.asarray(zone, dtype=bool)
+    L = len(zone)
+    force_att = torch.zeros(88, L, dtype=torch.bool)
+    force_ten = torch.zeros(88, L, dtype=torch.bool)
+    bloque = torch.zeros(88, L, dtype=torch.bool)
+    for hauteur, c, d in ancrages:
+        q = int(hauteur) - PITCH_MIN
+        assert 0 <= q < 88 and zone[c] and d >= 1, f"ancrage hors zone ou hors clavier : {(hauteur, c, d)}"
+        fin = c + 1
+        while fin < min(c + d, L) and zone[fin]:          # la tenue s'arrête à la fin de la zone
+            fin += 1
+        force_att[q, c] = True
+        force_ten[q, c:fin] = True
+        bloque[q, c + 1:fin] = True
+    return force_att, force_ten, bloque
+
+
 ## Part des attaques communes à deux grilles dans la zone : 2|A ∩ B| / (|A| + |B|)
 ## (1 = mêmes attaques, 0 = aucune en commun)
-def shared_attacks(a, b, zone):
+## exclure : [88, L] bool facultatif, cases non comptées (par ex. les ancrages)
+def shared_attacks(a, b, zone, exclure=None):
     zone = torch.as_tensor(np.asarray(zone, dtype=bool))
-    A, B = a[0][:, zone].bool(), b[0][:, zone].bool()
+    A, B = a[0].bool(), b[0].bool()
+    if exclure is not None:
+        A, B = A & ~exclure, B & ~exclure
+    A, B = A[:, zone], B[:, zone]
     total = int(A.sum() + B.sum())
     return 2 * int((A & B).sum()) / total if total else 1.0
 
@@ -172,8 +218,10 @@ def variants_to_midi(x, variantes, piece, debut, fin, cases_par_temps, path, mes
     grid_to_midi(grille, temps, cases_par_temps, path)
 
 
-## Image : l'original puis les variantes, zone cachée en rouge, barres de mesure en bleu
-def plot_variants(x, variantes, masque, valide, barres, cases_par_temps, titres=None, path=None):
+## Image : l'original puis les variantes, zone cachée en rouge, barres de mesure en bleu,
+## ancrages (étape 7) entourés en vert
+def plot_variants(x, variantes, masque, valide, barres, cases_par_temps, titres=None, path=None,
+                  ancrages=None):
     import matplotlib.pyplot as plt
 
     S = cases_par_temps
@@ -195,6 +243,8 @@ def plot_variants(x, variantes, masque, valide, barres, cases_par_temps, titres=
             a.axvspan(c / S, (c + 1) / S, color="tab:red", alpha=0.12, lw=0)
         for c in barres:
             a.axvline(c / S, color="tab:blue", lw=0.8)
+        for h, c, _ in ancrages or []:
+            a.plot((c + 0.5) / S, h, "o", ms=9, mfc="none", mec="tab:green", mew=1.5)
         a.set_title(t, fontsize=9)
         a.set_ylabel("hauteur")
     np.atleast_1d(ax)[-1].set_xlabel("temps")

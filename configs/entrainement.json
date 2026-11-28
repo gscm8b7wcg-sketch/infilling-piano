@@ -6,6 +6,7 @@
   "ecretage": 1.0,
   "tirage": "racine",
   "transposition": 6,
+  "ancrages": {"part_max": 0.25, "p_aucun": 0.33},
   "graine": 0
 }
 
