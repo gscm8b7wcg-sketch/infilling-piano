@@ -1,0 +1,2494 @@
+{
+ "modele": "transformer_l192_c4_s0_t6_a",
+ "epoque": 30,
+ "fenetres": {
+  "pieces": 39,
+  "par_piece": 8,
+  "total": 301
+ },
+ "probabilites": {
+  "test": {
+   "perte": 0.10640442743897438,
+   "perte_attaques": 0.02060156688094139,
+   "perte_tenue": 0.08580286055803299,
+   "precision_05": 0.7943980693817139,
+   "rappel_05": 0.1375240981578827,
+   "f1_05": 0.23445922136306763,
+   "meilleur_seuil": 0.20000000298023224,
+   "precision_meilleur": 0.42267435789108276,
+   "rappel_meilleur": 0.3055295944213867,
+   "f1_meilleur": 0.35467955470085144,
+   "densite": 0.9837263164909155
+  },
+  "repere_densite_seule": {
+   "densite_attaques": 0.006270742043852806,
+   "densite_tenue": 0.03365161642432213,
+   "perte_attaques": 0.03805536911367094,
+   "perte_tenue": 0.14721493218082707
+  },
+  "validation": {
+   "epoque": 30,
+   "perte_train": 0.09908921494311893,
+   "perte": 0.10053723491728306,
+   "perte_attaques": 0.0190711859613657,
+   "perte_tenue": 0.08146604895591736,
+   "precision_05": 0.7862154245376587,
+   "rappel_05": 0.1355375349521637,
+   "f1_05": 0.23121531307697296,
+   "meilleur_seuil": 0.20000000298023224,
+   "precision_meilleur": 0.4233296513557434,
+   "rappel_meilleur": 0.27586376667022705,
+   "f1_meilleur": 0.33404579758644104,
+   "densite": 0.9856699117240872,
+   "duree_s": 159.81198395905085
+  }
+ },
+ "toutes_pieces": {
+  "original": {
+   "communes": [
+    1.0,
+    0.0
+   ],
+   "diversité": [
+    NaN,
+    NaN
+   ],
+   "rythme": [
+    0.9517780223441539,
+    0.015069842263510049
+   ],
+   "hors contexte": [
+    0.0886864088437348,
+    0.017450690076790478
+   ],
+   "frottement": [
+    0.061453761538564265,
+    0.012251380535942843
+   ],
+   "accords entre": [
+    0.40758992183644044,
+    0.07983564149005026
+   ],
+   "densité / voulue": [
+    1.0,
+    0.0
+   ]
+  },
+  "recopie de la voisine": {
+   "communes": [
+    0.17322582047956536,
+    0.032344870773914854
+   ],
+   "diversité": [
+    NaN,
+    NaN
+   ],
+   "rythme": [
+    0.9967948717948718,
+    0.004472696890540773
+   ],
+   "hors contexte": [
+    0.019626068385043376,
+    0.0044640845349279284
+   ],
+   "frottement": [
+    0.05591409584191879,
+    0.01339572758314095
+   ],
+   "accords entre": [
+    0.4177447760875764,
+    0.08131670296365451
+   ],
+   "densité / voulue": [
+    1.0526557427233325,
+    0.045990946849893584
+   ]
+  },
+  "notes au hasard": {
+   "communes": [
+    0.03000869617748415,
+    0.004486026172989269
+   ],
+   "diversité": [
+    0.9547036983652805,
+    0.0053655999065183105
+   ],
+   "rythme": [
+    0.377123489959306,
+    0.03198506406568457
+   ],
+   "hors contexte": [
+    0.018434173726132836,
+    0.004767978715961103
+   ],
+   "frottement": [
+    0.15490228818909424,
+    0.015638317106836896
+   ],
+   "accords entre": [
+    0.2502880042994538,
+    0.02565643856421443
+   ],
+   "densité / voulue": [
+    1.0701427963923935,
+    0.046188541460016344
+   ]
+  },
+  "modèle, libre": {
+   "communes": [
+    0.11023992914270675,
+    0.009939952905157383
+   ],
+   "diversité": [
+    0.8768751356168377,
+    0.008823721196372947
+   ],
+   "rythme": [
+    0.8387086541024499,
+    0.017361870180082846
+   ],
+   "hors contexte": [
+    0.0971788370927413,
+    0.0172103337870986
+   ],
+   "frottement": [
+    0.021720803223425084,
+    0.0025914362690242446
+   ],
+   "accords entre": [
+    0.4663541922870274,
+    0.036847745789253865
+   ],
+   "densité / voulue": [
+    1.086784282859167,
+    0.052865472973009614
+   ]
+  },
+  "modèle + rythme de la voisine": {
+   "communes": [
+    0.11557572533147596,
+    0.011170537374849623
+   ],
+   "diversité": [
+    0.8579943196593701,
+    0.010691471749885424
+   ],
+   "rythme": [
+    0.997594317478237,
+    0.003355317686906221
+   ],
+   "hors contexte": [
+    0.0951244546593758,
+    0.01737899991684041
+   ],
+   "frottement": [
+    0.02345105688489163,
+    0.002520136650939436
+   ],
+   "accords entre": [
+    0.4102991663433731,
+    0.04449128842093683
+   ],
+   "densité / voulue": [
+    1.121692646102559,
+    0.06076582150963984
+   ]
+  }
+ },
+ "par_compositeur": {
+  "Bach": {
+   "original": {
+    "communes": [
+     1.0,
+     0.0
+    ],
+    "diversité": [
+     NaN,
+     NaN
+    ],
+    "rythme": [
+     0.9497539740780828,
+     0.034053655653644495
+    ],
+    "hors contexte": [
+     0.06193140253302158,
+     0.021941888168326294
+    ],
+    "frottement": [
+     0.07024619654459263,
+     0.022140935640596382
+    ],
+    "accords entre": [
+     0.4262566318621347,
+     0.07681076675750001
+    ],
+    "densité / voulue": [
+     1.0,
+     0.0
+    ]
+   },
+   "recopie de la voisine": {
+    "communes": [
+     0.07519970640958215,
+     0.024357671233466254
+    ],
+    "diversité": [
+     NaN,
+     NaN
+    ],
+    "rythme": [
+     0.99375,
+     0.012499999999999999
+    ],
+    "hors contexte": [
+     0.020016053209045367,
+     0.00897784809004525
+    ],
+    "frottement": [
+     0.07068785192208922,
+     0.030294972364509124
+    ],
+    "accords entre": [
+     0.4148017363934821,
+     0.0791453375529027
+    ],
+    "densité / voulue": [
+     1.0730159176301872,
+     0.10999303166127414
+    ]
+   },
+   "notes au hasard": {
+    "communes": [
+     0.025883283684017322,
+     0.004196750025017787
+    ],
+    "diversité": [
+     0.9598552764492057,
+     0.00828892328375799
+    ],
+    "rythme": [
+     0.3974246642347713,
+     0.051619118436043256
+    ],
+    "hors contexte": [
+     0.014964525096128032,
+     0.005189161553295353
+    ],
+    "frottement": [
+     0.16635872784922015,
+     0.03420490774322341
+    ],
+    "accords entre": [
+     0.24651385850992788,
+     0.03056624520326532
+    ],
+    "densité / voulue": [
+     1.066429116076308,
+     0.09534297147445484
+    ]
+   },
+   "modèle, libre": {
+    "communes": [
+     0.09371774201411123,
+     0.009921771180005512
+    ],
+    "diversité": [
+     0.8784077950696425,
+     0.01572976204935867
+    ],
+    "rythme": [
+     0.8669925578090234,
+     0.028480494191212447
+    ],
+    "hors contexte": [
+     0.049364867973982596,
+     0.01868234064490334
+    ],
+    "frottement": [
+     0.028498330281859063,
+     0.004172379101382347
+    ],
+    "accords entre": [
+     0.5080683928571715,
+     0.04136663589371019
+    ],
+    "densité / voulue": [
+     1.1489356575618594,
+     0.1390583671625149
+    ]
+   },
+   "modèle + rythme de la voisine": {
+    "communes": [
+     0.09510687769429846,
+     0.00999254549716867
+    ],
+    "diversité": [
+     0.8672316959617904,
+     0.010079397063869632
+    ],
+    "rythme": [
+     0.9984539473684212,
+     0.0030921052631578847
+    ],
+    "hors contexte": [
+     0.044207060762248195,
+     0.014637753878817246
+    ],
+    "frottement": [
+     0.028316757677971337,
+     0.003999738149794855
+    ],
+    "accords entre": [
+     0.4272166539961038,
+     0.059997243473643526
+    ],
+    "densité / voulue": [
+     1.2439580308106741,
+     0.16978202275675128
+    ]
+   },
+   "n_pieces": 10
+  },
+  "Beethoven": {
+   "original": {
+    "communes": [
+     1.0,
+     0.0
+    ],
+    "diversité": [
+     NaN,
+     NaN
+    ],
+    "rythme": [
+     0.9398508888454542,
+     0.022871533475352212
+    ],
+    "hors contexte": [
+     0.10480313479564234,
+     0.03748238483735747
+    ],
+    "frottement": [
+     0.0447892538512527,
+     0.016845227307451426
+    ],
+    "accords entre": [
+     0.3227092260398398,
+     0.11620244053868209
+    ],
+    "densité / voulue": [
+     1.0,
+     0.0
+    ]
+   },
+   "recopie de la voisine": {
+    "communes": [
+     0.2127077626799982,
+     0.0652839603907752
+    ],
+    "diversité": [
+     NaN,
+     NaN
+    ],
+    "rythme": [
+     0.9951923076923077,
+     0.009615384615384614
+    ],
+    "hors contexte": [
+     0.022615400916209696,
+     0.009225737267258437
+    ],
+    "frottement": [
+     0.04517328505725656,
+     0.023227109464028364
+    ],
+    "accords entre": [
+     0.345405890587539,
+     0.14123124365570364
+    ],
+    "densité / voulue": [
+     1.06708456977502,
+     0.08684337902462037
+    ]
+   },
+   "notes au hasard": {
+    "communes": [
+     0.02933343019599009,
+     0.008888382813389255
+    ],
+    "diversité": [
+     0.9510688336254984,
+     0.01164892577698124
+    ],
+    "rythme": [
+     0.35369665794296573,
+     0.07501708346634832
+    ],
+    "hors contexte": [
+     0.02109273732479145,
+     0.0103456443208367
+    ],
+    "frottement": [
+     0.12894017180909792,
+     0.019936234025049817
+    ],
+    "accords entre": [
+     0.2165329341482944,
+     0.05309773090066715
+    ],
+    "densité / voulue": [
+     1.098080762999459,
+     0.09323143123102144
+    ]
+   },
+   "modèle, libre": {
+    "communes": [
+     0.11788759685095039,
+     0.01989218820208268
+    ],
+    "diversité": [
+     0.8772248300412676,
+     0.009132074855077292
+    ],
+    "rythme": [
+     0.8125790933510147,
+     0.026619693885276637
+    ],
+    "hors contexte": [
+     0.11693759908826272,
+     0.02640987953295896
+    ],
+    "frottement": [
+     0.01613893091670241,
+     0.004319207377910667
+    ],
+    "accords entre": [
+     0.4028969151616012,
+     0.057637272709077064
+    ],
+    "densité / voulue": [
+     1.0955102602780953,
+     0.0740612403708716
+    ]
+   },
+   "modèle + rythme de la voisine": {
+    "communes": [
+     0.12477237119256115,
+     0.024268818274537036
+    ],
+    "diversité": [
+     0.8482620120526604,
+     0.01682455196151662
+    ],
+    "rythme": [
+     0.9987799159974641,
+     0.002440168005071852
+    ],
+    "hors contexte": [
+     0.11607818346126465,
+     0.026945311146592422
+    ],
+    "frottement": [
+     0.020489500082173536,
+     0.005103633583816625
+    ],
+    "accords entre": [
+     0.329047643191623,
+     0.060963599802035
+    ],
+    "densité / voulue": [
+     1.0968457244927925,
+     0.08110602412466801
+    ]
+   },
+   "n_pieces": 13
+  },
+  "autres": {
+   "original": {
+    "communes": [
+     1.0,
+     0.0
+    ],
+    "diversité": [
+     NaN,
+     NaN
+    ],
+    "rythme": [
+     0.9627338484781414,
+     0.02374745144346242
+    ],
+    "hors contexte": [
+     0.09231344795200569,
+     0.024649811040541602
+    ],
+    "frottement": [
+     0.06949840215573719,
+     0.02163920244954893
+    ],
+    "accords entre": [
+     0.4648887934051197,
+     0.1608532140900542
+    ],
+    "densité / voulue": [
+     1.0,
+     0.0
+    ]
+   },
+   "recopie de la voisine": {
+    "communes": [
+     0.20241306373545323,
+     0.03606947747753248
+    ],
+    "diversité": [
+     NaN,
+     NaN
+    ],
+    "rythme": [
+     1.0,
+     0.0
+    ],
+    "hors contexte": [
+     0.016953495188469496,
+     0.00579996512177317
+    ],
+    "frottement": [
+     0.05540740705435035,
+     0.018756090679862288
+    ],
+    "accords entre": [
+     0.4783595203651655,
+     0.15297884818512245
+    ],
+    "densité / voulue": [
+     1.028207211427052,
+     0.057866119670788634
+    ]
+   },
+   "notes au hasard": {
+    "communes": [
+     0.03313573259586482,
+     0.007795418773477028
+    ],
+    "diversité": [
+     0.9544372896639,
+     0.007516865049879979
+    ],
+    "rythme": [
+     0.38346955705041674,
+     0.03823406401726445
+    ],
+    "hors contexte": [
+     0.018442621195975718,
+     0.007561314925174984
+    ],
+    "frottement": [
+     0.16883623296026262,
+     0.024359060834290694
+    ],
+    "accords entre": [
+     0.28007283991572435,
+     0.037362359231389766
+    ],
+    "densité / voulue": [
+     1.049764248721706,
+     0.06190923285498649
+    ]
+   },
+   "modèle, libre": {
+    "communes": [
+     0.11435256608513095,
+     0.015915615714547617
+    ],
+    "diversité": [
+     0.8756330967389856,
+     0.018246998951022466
+    ],
+    "rythme": [
+     0.8422614823963825,
+     0.028494914015934163
+    ],
+    "hors contexte": [
+     0.11100857367060435,
+     0.02698402345372653
+    ],
+    "frottement": [
+     0.02202012006111602,
+     0.002895450079962539
+    ],
+    "accords entre": [
+     0.49184185459509583,
+     0.06517197708557242
+    ],
+    "densité / voulue": [
+     1.0408498170171059,
+     0.07223517670171635
+    ]
+   },
+   "modèle + rythme de la voisine": {
+    "communes": [
+     0.12089648034258012,
+     0.015954315287106245
+    ],
+    "diversité": [
+     0.8601284594008088,
+     0.021161297809217126
+    ],
+    "rythme": [
+     0.99609375,
+     0.0078125
+    ],
+    "hors contexte": [
+     0.10992292119354588,
+     0.026965290984252644
+    ],
+    "frottement": [
+     0.02281625879142527,
+     0.0032147342343618406
+    ],
+    "accords entre": [
+     0.4657425991212133,
+     0.07848437680923581
+    ],
+    "densité / voulue": [
+     1.0654649044679227,
+     0.06517078647859745
+    ]
+   },
+   "n_pieces": 16
+  }
+ },
+ "par_piece": {
+  "Bach / Fugue_bwv_858": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 0.954970760233918,
+    "hors contexte": 0.012233445566778899,
+    "frottement": 0.061008272772978656,
+    "accords entre": 0.5,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.06741974863645735,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.013888888888888888,
+    "frottement": 0.04646754797792604,
+    "accords entre": 0.4019607843137255,
+    "densité / voulue": 0.9293732955497663
+   },
+   "notes au hasard": {
+    "communes": 0.03141192260428216,
+    "diversité": 0.9622146233265668,
+    "rythme": 0.396439724497933,
+    "hors contexte": 0.006933652766986101,
+    "frottement": 0.1488433986966717,
+    "accords entre": 0.27575757575757576,
+    "densité / voulue": 0.9676192226437325
+   },
+   "modèle, libre": {
+    "communes": 0.1106648315716041,
+    "diversité": 0.8672208563029811,
+    "rythme": 0.8667569593026085,
+    "hors contexte": 0.021737847336156746,
+    "frottement": 0.02712563374713675,
+    "accords entre": 0.5967741935483871,
+    "densité / voulue": 0.9811605084276653
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.11517643419770805,
+    "diversité": 0.8377917044088132,
+    "rythme": 1.0,
+    "hors contexte": 0.02138375718053513,
+    "frottement": 0.025618309244916884,
+    "accords entre": 0.5098039215686274,
+    "densité / voulue": 1.1387692917104681
+   }
+  },
+  "Bach / Fugue_bwv_862": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.0876843910806175,
+    "frottement": 0.09173949739987478,
+    "accords entre": 0.3888888888888889,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.1492187732114258,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.016666666666666666,
+    "frottement": 0.05686331212647002,
+    "accords entre": 0.375,
+    "densité / voulue": 0.9167441712724731
+   },
+   "notes au hasard": {
+    "communes": 0.03395567954800925,
+    "diversité": 0.9758195393194047,
+    "rythme": 0.4096814586212668,
+    "hors contexte": 0.024484550473680908,
+    "frottement": 0.1267545190703776,
+    "accords entre": 0.24719101123595505,
+    "densité / voulue": 0.9001801482933558
+   },
+   "modèle, libre": {
+    "communes": 0.10570717574591666,
+    "diversité": 0.8684070319743172,
+    "rythme": 0.875880610912591,
+    "hors contexte": 0.042092558164860724,
+    "frottement": 0.042677511187947624,
+    "accords entre": 0.5084033613445378,
+    "densité / voulue": 0.9956817047383086
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.10455737637263698,
+    "diversité": 0.8709946282180875,
+    "rythme": 1.0,
+    "hors contexte": 0.03613554177493237,
+    "frottement": 0.030056346486771236,
+    "accords entre": 0.4826388888888889,
+    "densité / voulue": 1.0890011525860586
+   }
+  },
+  "Bach / Fugue_bwv_863": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 0.9424969987995199,
+    "hors contexte": 0.0704332059011862,
+    "frottement": 0.06337662027317201,
+    "accords entre": 0.4576271186440678,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.06524901322514191,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.0033222591362126247,
+    "frottement": 0.0689922480620155,
+    "accords entre": 0.3968253968253968,
+    "densité / voulue": 0.9782202464468475
+   },
+   "notes au hasard": {
+    "communes": 0.022593570693347297,
+    "diversité": 0.9731849612169959,
+    "rythme": 0.28758599642561183,
+    "hors contexte": 0.002438822751322751,
+    "frottement": 0.26331992110194713,
+    "accords entre": 0.22887323943661972,
+    "densité / voulue": 1.1383207091950935
+   },
+   "modèle, libre": {
+    "communes": 0.0893780028896934,
+    "diversité": 0.834005621885933,
+    "rythme": 0.887392850994446,
+    "hors contexte": 0.037875160018660974,
+    "frottement": 0.028031928963740373,
+    "accords entre": 0.49038461538461536,
+    "densité / voulue": 1.1115761555416728
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.08043736302523986,
+    "diversité": 0.8566202559262409,
+    "rythme": 1.0,
+    "hors contexte": 0.02542437712011059,
+    "frottement": 0.02078373296658766,
+    "accords entre": 0.4126984126984127,
+    "densité / voulue": 1.1692683474087413
+   }
+  },
+  "Bach / Fugue_bwv_873": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 0.9930555555555556,
+    "hors contexte": 0.05728910041060097,
+    "frottement": 0.05739641657334826,
+    "accords entre": 0.46987951807228917,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.09598158882024302,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.022211563796851328,
+    "frottement": 0.04655250257997935,
+    "accords entre": 0.3125,
+    "densité / voulue": 0.9940149576067828
+   },
+   "notes au hasard": {
+    "communes": 0.022967085764288006,
+    "diversité": 0.9795073026907913,
+    "rythme": 0.3143035964624271,
+    "hors contexte": 0.015945519615916448,
+    "frottement": 0.13069056618393438,
+    "accords entre": 0.19237147595356552,
+    "densité / voulue": 0.9935986242201249
+   },
+   "modèle, libre": {
+    "communes": 0.10119236260783804,
+    "diversité": 0.863629673624745,
+    "rythme": 0.8908606459965156,
+    "hors contexte": 0.04204551717356794,
+    "frottement": 0.017215583977385027,
+    "accords entre": 0.4483985765124555,
+    "densité / voulue": 1.1034300178638086
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.11002642720552319,
+    "diversité": 0.8623130206634944,
+    "rythme": 1.0,
+    "hors contexte": 0.03482544313762134,
+    "frottement": 0.024299420120898245,
+    "accords entre": 0.425,
+    "densité / voulue": 1.1602110329014024
+   }
+  },
+  "Bach / Fugue_bwv_891": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 0.8782707606720765,
+    "hors contexte": 0.08276515151515151,
+    "frottement": 0.03207070707070707,
+    "accords entre": 0.5,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.04280614241001565,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.0348190895791515,
+    "frottement": 0.0349116569704805,
+    "accords entre": 0.6935483870967742,
+    "densité / voulue": 1.168111618111618
+   },
+   "notes au hasard": {
+    "communes": 0.029660705958407554,
+    "diversité": 0.9606563219873745,
+    "rythme": 0.3734286839673852,
+    "hors contexte": 0.013994113270308124,
+    "frottement": 0.23348798648417432,
+    "accords entre": 0.27491408934707906,
+    "densité / voulue": 1.176945126945127
+   },
+   "modèle, libre": {
+    "communes": 0.09187073701169471,
+    "diversité": 0.8790909329359731,
+    "rythme": 0.9172296996668547,
+    "hors contexte": 0.04669987357551281,
+    "frottement": 0.026064816057189254,
+    "accords entre": 0.5939849624060151,
+    "densité / voulue": 1.226077558890059
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.11051573262339726,
+    "diversité": 0.8693853429109173,
+    "rythme": 1.0,
+    "hors contexte": 0.04520002338162439,
+    "frottement": 0.021852087664049644,
+    "accords entre": 0.5403225806451613,
+    "densité / voulue": 1.1546056608556607
+   }
+  },
+  "Bach / Prelude_bwv_858": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 0.9540909090909091,
+    "hors contexte": 0.04,
+    "frottement": 0.09278508771929825,
+    "accords entre": 0.1323529411764706,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.11225667527993109,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.004098360655737705,
+    "frottement": 0.14762140669634816,
+    "accords entre": 0.20833333333333334,
+    "densité / voulue": 1.435344611528822
+   },
+   "notes au hasard": {
+    "communes": 0.011834117833180429,
+    "diversité": 0.949933006162225,
+    "rythme": 0.3890827094864839,
+    "hors contexte": 0.005305631868131868,
+    "frottement": 0.13706119862862254,
+    "accords entre": 0.175,
+    "densité / voulue": 1.209439223057644
+   },
+   "modèle, libre": {
+    "communes": 0.08535948448638134,
+    "diversité": 0.9169697060212413,
+    "rythme": 0.7970826572198308,
+    "hors contexte": 0.03675825165084657,
+    "frottement": 0.032910882622953136,
+    "accords entre": 0.4401294498381877,
+    "densité / voulue": 1.7137601817042607
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.06846075769146513,
+    "diversité": 0.8860983030397437,
+    "rythme": 1.0,
+    "hors contexte": 0.04145908045434177,
+    "frottement": 0.03921729396098676,
+    "accords entre": 0.328125,
+    "densité / voulue": 1.9651292293233082
+   }
+  },
+  "Bach / Prelude_bwv_862": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 0.9299914410208528,
+    "hors contexte": 0.0,
+    "frottement": 0.03741228070175438,
+    "accords entre": 0.3563218390804598,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.10328730625864799,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.006578947368421052,
+    "frottement": 0.04652255639097744,
+    "accords entre": 0.3978494623655914,
+    "densité / voulue": 1.0784206000948768
+   },
+   "notes au hasard": {
+    "communes": 0.02905897911296843,
+    "diversité": 0.9547966869779885,
+    "rythme": 0.398961968159031,
+    "hors contexte": 0.020691362519165722,
+    "frottement": 0.09848733437272832,
+    "accords entre": 0.20350877192982456,
+    "densité / voulue": 1.0473484171098406
+   },
+   "modèle, libre": {
+    "communes": 0.12187365837138313,
+    "diversité": 0.894987894515562,
+    "rythme": 0.8504450936569786,
+    "hors contexte": 0.0458020788880642,
+    "frottement": 0.023140557224859547,
+    "accords entre": 0.49122807017543857,
+    "densité / voulue": 1.0284875599221013
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.08857258342296691,
+    "diversité": 0.8837648504041118,
+    "rythme": 1.0,
+    "hors contexte": 0.05556414480127715,
+    "frottement": 0.026286343952419,
+    "accords entre": 0.26881720430107525,
+    "densité / voulue": 1.0577046051071108
+   }
+  },
+  "Bach / Prelude_bwv_863": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.10715727756286267,
+    "frottement": 0.07611872400475342,
+    "accords entre": 0.4636363636363636,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.033035714285714286,
+    "diversité": NaN,
+    "rythme": 0.9375,
+    "hors contexte": 0.04024300414292338,
+    "frottement": 0.04201049000303649,
+    "accords entre": 0.43,
+    "densité / voulue": 0.9629119061389869
+   },
+   "notes au hasard": {
+    "communes": 0.031613068120902685,
+    "diversité": 0.947420549579439,
+    "rythme": 0.5265710875050736,
+    "hors contexte": 0.027695882704074838,
+    "frottement": 0.13436295297903178,
+    "accords entre": 0.3101503759398496,
+    "densité / voulue": 0.9840902315552269
+   },
+   "modèle, libre": {
+    "communes": 0.07563725286212379,
+    "diversité": 0.9129760703538781,
+    "rythme": 0.8763560656796203,
+    "hors contexte": 0.12894437867216324,
+    "frottement": 0.02783082722758749,
+    "accords entre": 0.5185185185185185,
+    "densité / voulue": 1.0691937493283903
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.10390681460915542,
+    "diversité": 0.8871502750827339,
+    "rythme": 0.9845394736842106,
+    "hors contexte": 0.10417828476244041,
+    "frottement": 0.037262948223462204,
+    "accords entre": 0.46445497630331756,
+    "densité / voulue": 1.1807299153139659
+   }
+  },
+  "Bach / Prelude_bwv_873": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 0.8446633154079963,
+    "hors contexte": 0.07409614127291472,
+    "frottement": 0.14977186556133926,
+    "accords entre": 0.4105263157894737,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.04203328970770831,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.04038303390688259,
+    "frottement": 0.17102732793522268,
+    "accords entre": 0.432,
+    "densité / voulue": 1.2949677007457328
+   },
+   "notes au hasard": {
+    "communes": 0.024929571740478697,
+    "diversité": 0.9392194829055126,
+    "rythme": 0.5391648051401275,
+    "hors contexte": 0.01527598014320871,
+    "frottement": 0.2188114148805357,
+    "accords entre": 0.31763122476446837,
+    "densité / voulue": 1.3582805650204106
+   },
+   "modèle, libre": {
+    "communes": 0.07598378802650642,
+    "diversité": 0.8818908304304631,
+    "rythme": 0.7866055454041629,
+    "hors contexte": 0.05839776084629175,
+    "frottement": 0.03104984925433138,
+    "accords entre": 0.41247002398081534,
+    "densité / voulue": 1.2592699174077893
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.0806525518885442,
+    "diversité": 0.8518450627797262,
+    "rythme": 1.0,
+    "hors contexte": 0.03741089913784136,
+    "frottement": 0.024938334435555064,
+    "accords entre": 0.316,
+    "densité / voulue": 1.3914992417638299
+   }
+  },
+  "Bach / Prelude_bwv_891": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.0876553120201033,
+    "frottement": 0.04078249336870027,
+    "accords entre": 0.5833333333333334,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.040708812260536395,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.017948717948717947,
+    "frottement": 0.04590947047843599,
+    "accords entre": 0.5,
+    "densité / voulue": 0.9720500688059672
+   },
+   "notes au hasard": {
+    "communes": 0.02080813546430873,
+    "diversité": 0.9558002903257573,
+    "rythme": 0.3390266120823733,
+    "hors contexte": 0.01687973484848485,
+    "frottement": 0.17176798609417776,
+    "accords entre": 0.23974082073434125,
+    "densité / voulue": 0.8884688927225224
+   },
+   "modèle, libre": {
+    "communes": 0.07951012656797084,
+    "diversité": 0.8648993326513315,
+    "rythme": 0.9213154492566258,
+    "hors contexte": 0.033295253413700994,
+    "frottement": 0.028935712555460007,
+    "accords entre": 0.5803921568627451,
+    "densité / voulue": 1.0007192217945393
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.08876273590634767,
+    "diversité": 0.866353516184036,
+    "rythme": 1.0,
+    "hors contexte": 0.04048905587175745,
+    "frottement": 0.03285275972406672,
+    "accords entre": 0.5243055555555556,
+    "densité / voulue": 1.132661831136196
+   }
+  },
+  "Beethoven / Piano_Sonatas_10-1": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 0.9713541666666666,
+    "hors contexte": 0.10838293650793651,
+    "frottement": 0.05430622009569378,
+    "accords entre": 0.2403846153846154,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.28584518829309746,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.035069444444444445,
+    "frottement": 0.057638888888888885,
+    "accords entre": 0.16216216216216217,
+    "densité / voulue": 1.1126701697425383
+   },
+   "notes au hasard": {
+    "communes": 0.05004920515379152,
+    "diversité": 0.9431194881917768,
+    "rythme": 0.4928713675533694,
+    "hors contexte": 0.01801582080594229,
+    "frottement": 0.10640581173269792,
+    "accords entre": 0.257201646090535,
+    "densité / voulue": 1.0468306330456825
+   },
+   "modèle, libre": {
+    "communes": 0.10984232220757012,
+    "diversité": 0.8870348846825206,
+    "rythme": 0.7821811936742037,
+    "hors contexte": 0.18745246792726306,
+    "frottement": 0.017782241023087706,
+    "accords entre": 0.38837920489296635,
+    "densité / voulue": 1.083558713307891
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.13720588243821571,
+    "diversité": 0.8502422649904067,
+    "rythme": 1.0,
+    "hors contexte": 0.11887569006723736,
+    "frottement": 0.021933500023066318,
+    "accords entre": 0.27927927927927926,
+    "densité / voulue": 1.2273886806267562
+   }
+  },
+  "Beethoven / Piano_Sonatas_12-1": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 0.9285317460317459,
+    "hors contexte": 0.07872231934731935,
+    "frottement": 0.016162469287469287,
+    "accords entre": 0.7346938775510204,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.21422673256254793,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.030753968253968252,
+    "frottement": 0.025793650793650792,
+    "accords entre": 0.78,
+    "densité / voulue": 1.098506111006111
+   },
+   "notes au hasard": {
+    "communes": 0.029089009860986344,
+    "diversité": 0.9643906016348291,
+    "rythme": 0.29886695638791955,
+    "hors contexte": 0.01332664046479836,
+    "frottement": 0.11255630372865195,
+    "accords entre": 0.16367265469061876,
+    "densité / voulue": 1.0006048006048007
+   },
+   "modèle, libre": {
+    "communes": 0.17270531687549284,
+    "diversité": 0.8721943762022345,
+    "rythme": 0.8604114094425395,
+    "hors contexte": 0.08146910440222815,
+    "frottement": 0.016501801227751245,
+    "accords entre": 0.505,
+    "densité / voulue": 1.0461146187708688
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.17264030900056299,
+    "diversité": 0.8335848278744756,
+    "rythme": 1.0,
+    "hors contexte": 0.055520138214116506,
+    "frottement": 0.016841959308320633,
+    "accords entre": 0.395,
+    "densité / voulue": 1.069503342940843
+   }
+  },
+  "Beethoven / Piano_Sonatas_16-1": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 0.9015151515151515,
+    "hors contexte": 0.04411764705882353,
+    "frottement": 0.003787878787878788,
+    "accords entre": 0.5932203389830508,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.20545243866139387,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.0,
+    "frottement": 0.0,
+    "accords entre": 0.6415094339622641,
+    "densité / voulue": 0.816466927680163
+   },
+   "notes au hasard": {
+    "communes": 0.035711475370740875,
+    "diversité": 0.9529320457739814,
+    "rythme": 0.3115541560370314,
+    "hors contexte": 0.0,
+    "frottement": 0.10822968089567765,
+    "accords entre": 0.2570694087403599,
+    "densité / voulue": 0.9043105523459385
+   },
+   "modèle, libre": {
+    "communes": 0.17059441275784393,
+    "diversité": 0.8687215581202041,
+    "rythme": 0.8281318380353307,
+    "hors contexte": 0.14349567739275826,
+    "frottement": 0.01527685560154814,
+    "accords entre": 0.5365853658536586,
+    "densité / voulue": 1.0337602488912232
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.1831311035578415,
+    "diversité": 0.8234677050652327,
+    "rythme": 1.0,
+    "hors contexte": 0.08925276814089038,
+    "frottement": 0.01372528477504719,
+    "accords entre": 0.5,
+    "densité / voulue": 0.862096460269714
+   }
+  },
+  "Beethoven / Piano_Sonatas_16-2": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 0.9542970407860114,
+    "hors contexte": 0.059255110090013025,
+    "frottement": 0.08332182010735328,
+    "accords entre": 0.610738255033557,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.24649336868315116,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.03166967559921153,
+    "frottement": 0.08031801617331336,
+    "accords entre": 0.7025316455696202,
+    "densité / voulue": 1.142234365010372
+   },
+   "notes au hasard": {
+    "communes": 0.06782612594960287,
+    "diversité": 0.8999610039917862,
+    "rythme": 0.592064768896039,
+    "hors contexte": 0.03096616499783335,
+    "frottement": 0.20792580792595927,
+    "accords entre": 0.4235294117647059,
+    "densité / voulue": 1.0973868606350587
+   },
+   "modèle, libre": {
+    "communes": 0.11819435876701369,
+    "diversité": 0.8837039989320956,
+    "rythme": 0.8560942562842908,
+    "hors contexte": 0.06950545940194354,
+    "frottement": 0.03095972683110551,
+    "accords entre": 0.5894909688013136,
+    "densité / voulue": 1.100662657304301
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.1212428915625941,
+    "diversité": 0.8812413372493544,
+    "rythme": 1.0,
+    "hors contexte": 0.08503529420715844,
+    "frottement": 0.04218802402729828,
+    "accords entre": 0.4936708860759494,
+    "densité / voulue": 1.1023724037028604
+   }
+  },
+  "Beethoven / Piano_Sonatas_18-1": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 0.904071773636991,
+    "hors contexte": 0.06815476190476191,
+    "frottement": 0.059409340659340656,
+    "accords entre": 0.2903225806451613,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.18534960906284437,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.036057692307692304,
+    "frottement": 0.05048076923076923,
+    "accords entre": 0.26436781609195403,
+    "densité / voulue": 1.3240185539098581
+   },
+   "notes au hasard": {
+    "communes": 0.015163712761450468,
+    "diversité": 0.9660953957041946,
+    "rythme": 0.29092925505739586,
+    "hors contexte": 0.044386372834520633,
+    "frottement": 0.1447151564280303,
+    "accords entre": 0.18072289156626506,
+    "densité / voulue": 1.3279787155246714
+   },
+   "modèle, libre": {
+    "communes": 0.06050427886474413,
+    "diversité": 0.9103519059097984,
+    "rythme": 0.766851116915651,
+    "hors contexte": 0.15554155437450135,
+    "frottement": 0.022620360048712183,
+    "accords entre": 0.3254437869822485,
+    "densité / voulue": 1.3167040593411277
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.07000171471764,
+    "diversité": 0.8883969423322794,
+    "rythme": 1.0,
+    "hors contexte": 0.16152866163614038,
+    "frottement": 0.020972965956572324,
+    "accords entre": 0.2413793103448276,
+    "densité / voulue": 1.202863207364886
+   }
+  },
+  "Beethoven / Piano_Sonatas_18-4": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.07490530303030303,
+    "frottement": 0.0,
+    "accords entre": 0.425,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.5206378299120236,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.010416666666666666,
+    "frottement": 0.014705882352941176,
+    "accords entre": 0.46153846153846156,
+    "densité / voulue": 1.0485061813186811
+   },
+   "notes au hasard": {
+    "communes": 0.029426513727500568,
+    "diversité": 0.9610980592809086,
+    "rythme": 0.2464276861178467,
+    "hors contexte": 0.0,
+    "frottement": 0.09915588568960279,
+    "accords entre": 0.15,
+    "densité / voulue": 0.9911676864801865
+   },
+   "modèle, libre": {
+    "communes": 0.14861850473542984,
+    "diversité": 0.8718520774422093,
+    "rythme": 0.8739200903263403,
+    "hors contexte": 0.16247737335824353,
+    "frottement": 0.006696428571428571,
+    "accords entre": 0.3951612903225806,
+    "densité / voulue": 0.9661613126456877
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.19493189736223981,
+    "diversité": 0.8190359307970216,
+    "rythme": 1.0,
+    "hors contexte": 0.1304859092951682,
+    "frottement": 0.012530048076923078,
+    "accords entre": 0.38461538461538464,
+    "densité / voulue": 1.1324230457042956
+   }
+  },
+  "Beethoven / Piano_Sonatas_3-1": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 0.9541666666666666,
+    "hors contexte": 0.08984375,
+    "frottement": 0.046875,
+    "accords entre": 0.16666666666666666,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.17852254835807468,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.020432692307692308,
+    "frottement": 0.036041666666666666,
+    "accords entre": 0.12244897959183673,
+    "densité / voulue": 1.10390625
+   },
+   "notes au hasard": {
+    "communes": 0.024480244841737005,
+    "diversité": 0.9660288627647504,
+    "rythme": 0.23434835350681027,
+    "hors contexte": 0.025250035911800618,
+    "frottement": 0.133481169432656,
+    "accords entre": 0.11991869918699187,
+    "densité / voulue": 1.330859375
+   },
+   "modèle, libre": {
+    "communes": 0.1003073373247709,
+    "diversité": 0.8819970107127435,
+    "rythme": 0.7232872494832067,
+    "hors contexte": 0.13259289706375116,
+    "frottement": 0.0230215484332877,
+    "accords entre": 0.21693121693121692,
+    "densité / voulue": 1.3511067708333333
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.09609801659138288,
+    "diversité": 0.8051721246613384,
+    "rythme": 1.0,
+    "hors contexte": 0.1702622021471203,
+    "frottement": 0.023300239009982293,
+    "accords entre": 0.1683673469387755,
+    "densité / voulue": 1.0918619791666666
+   }
+  },
+  "Beethoven / Piano_Sonatas_3-2": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 0.840625,
+    "hors contexte": 0.06958521550912855,
+    "frottement": 0.019444444444444445,
+    "accords entre": 0.2638888888888889,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.12635631408317433,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.0248015873015873,
+    "frottement": 0.01655982905982906,
+    "accords entre": 0.2361111111111111,
+    "densité / voulue": 0.8986319718928415
+   },
+   "notes au hasard": {
+    "communes": 0.03503173566532451,
+    "diversité": 0.9478554918426838,
+    "rythme": 0.5005557062538823,
+    "hors contexte": 0.03458194604206012,
+    "frottement": 0.16659316743665242,
+    "accords entre": 0.3423913043478261,
+    "densité / voulue": 1.0240814589999374
+   },
+   "modèle, libre": {
+    "communes": 0.09822371519607989,
+    "diversité": 0.8889377256703007,
+    "rythme": 0.7986964686404525,
+    "hors contexte": 0.07874059287224178,
+    "frottement": 0.018628613234591494,
+    "accords entre": 0.4827586206896552,
+    "densité / voulue": 1.0449981570362006
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.09523998433782575,
+    "diversité": 0.8921461313639061,
+    "rythme": 1.0,
+    "hors contexte": 0.10411596767288987,
+    "frottement": 0.026409082034797138,
+    "accords entre": 0.3229166666666667,
+    "densité / voulue": 0.9994521888136019
+   }
+  },
+  "Beethoven / Piano_Sonatas_5-1": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 0.9448529411764706,
+    "hors contexte": 0.18986262077294686,
+    "frottement": 0.03257095410628019,
+    "accords entre": 0.12,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.19921835410965846,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.0,
+    "frottement": 0.015625,
+    "accords entre": 0.0,
+    "densité / voulue": 0.7833106884057971
+   },
+   "notes au hasard": {
+    "communes": 0.005528846153846154,
+    "diversité": 0.9707135700556754,
+    "rythme": 0.13894329985782192,
+    "hors contexte": 0.0,
+    "frottement": 0.07162281785243742,
+    "accords entre": 0.06696428571428571,
+    "densité / voulue": 0.765960899758454
+   },
+   "modèle, libre": {
+    "communes": 0.15562064621513355,
+    "diversité": 0.8578247519722764,
+    "rythme": 0.8448535839160839,
+    "hors contexte": 0.06444727147852147,
+    "frottement": 0.0025,
+    "accords entre": 0.32786885245901637,
+    "densité / voulue": 0.8409816576086957
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.1652522090110637,
+    "diversité": 0.8116492184429491,
+    "rythme": 1.0,
+    "hors contexte": 0.09507801226551227,
+    "frottement": 0.007330486542443064,
+    "accords entre": 0.35,
+    "densité / voulue": 0.8561782910628019
+   }
+  },
+  "Beethoven / Piano_Sonatas_8-1": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 0.9299242424242424,
+    "hors contexte": 0.261087962962963,
+    "frottement": 0.1000925925925926,
+    "accords entre": 0.35384615384615387,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.3197774278394594,
+    "diversité": NaN,
+    "rythme": 0.9375,
+    "hors contexte": 0.025595238095238095,
+    "frottement": 0.15918560606060606,
+    "accords entre": 0.4603174603174603,
+    "densité / voulue": 1.2631481481481481
+   },
+   "notes au hasard": {
+    "communes": 0.029238905449089185,
+    "diversité": 0.916414185367309,
+    "rythme": 0.4478727496744547,
+    "hors contexte": 0.008561422413793103,
+    "frottement": 0.16812967199963777,
+    "accords entre": 0.26506024096385544,
+    "densité / voulue": 1.259732218013468
+   },
+   "modèle, libre": {
+    "communes": 0.12518161095596314,
+    "diversité": 0.8468741874185614,
+    "rythme": 0.8161733461595594,
+    "hors contexte": 0.18215657263180657,
+    "frottement": 0.00884739532420984,
+    "accords entre": 0.43775100401606426,
+    "densité / voulue": 1.1645601851851852
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.1371112163583686,
+    "diversité": 0.836784699512112,
+    "rythme": 0.984138907967033,
+    "hors contexte": 0.22914234659571406,
+    "frottement": 0.025393416657472127,
+    "accords entre": 0.44776119402985076,
+    "densité / voulue": 1.1616419402356901
+   }
+  },
+  "Beethoven / Piano_Sonatas_8-3": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 0.9543478260869565,
+    "hors contexte": 0.05357142857142857,
+    "frottement": 0.037889194139194136,
+    "accords entre": 0.14545454545454545,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.07536299861326373,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.02291666666666667,
+    "frottement": 0.018750000000000003,
+    "accords entre": 0.09259259259259259,
+    "densité / voulue": 1.0758165445665446
+   },
+   "notes au hasard": {
+    "communes": 0.01554626264358914,
+    "diversité": 0.9674574471273041,
+    "rythme": 0.3457610445682423,
+    "hors contexte": 0.03069357101349886,
+    "frottement": 0.1088917519800752,
+    "accords entre": 0.20414201183431951,
+    "densité / voulue": 1.089730235042735
+   },
+   "modèle, libre": {
+    "communes": 0.08129824742581246,
+    "diversité": 0.8947277438144505,
+    "rythme": 0.8374124667602929,
+    "hors contexte": 0.09198133406093764,
+    "frottement": 0.014079436122274996,
+    "accords entre": 0.3192771084337349,
+    "densité / voulue": 1.0519173534798534
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.07104181600907644,
+    "diversité": 0.8847975932075385,
+    "rythme": 1.0,
+    "hors contexte": 0.10213789793958622,
+    "frottement": 0.02238857615695851,
+    "accords entre": 0.2037037037037037,
+    "densité / voulue": 1.0475599053724052
+   }
+  },
+  "Beethoven / Piano_Sonatas_9-1": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 0.9468749999999999,
+    "hors contexte": 0.06605113636363637,
+    "frottement": 0.07179324298889517,
+    "accords entre": 0.16666666666666666,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.12971233622155282,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.0,
+    "frottement": 0.07291844668489406,
+    "accords entre": 0.4482758620689655,
+    "densité / voulue": 1.0525935794278185
+   },
+   "notes au hasard": {
+    "communes": 0.019675529799386735,
+    "diversité": 0.9553118779302994,
+    "rythme": 0.22214498969274146,
+    "hors contexte": 0.008356227106227106,
+    "frottement": 0.13463988195377277,
+    "accords entre": 0.14705882352941177,
+    "densité / voulue": 1.2201748658949745
+   },
+   "modèle, libre": {
+    "communes": 0.11637917251950713,
+    "diversité": 0.8728277618349878,
+    "rythme": 0.8395518938265832,
+    "hors contexte": 0.045810748754954576,
+    "frottement": 0.01028225806451613,
+    "accords entre": 0.3333333333333333,
+    "densité / voulue": 1.1455432871023903
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.1005275853577484,
+    "diversité": 0.8556252658312513,
+    "rythme": 1.0,
+    "hors contexte": 0.05137591019456008,
+    "frottement": 0.008089464882943143,
+    "accords entre": 0.2672413793103448,
+    "densité / voulue": 1.097265845567476
+   }
+  },
+  "Beethoven / Piano_Sonatas_9-3": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 0.9875,
+    "hors contexte": 0.19890056022408964,
+    "frottement": 0.056607142857142856,
+    "accords entre": 0.08433734939759036,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.07824576843973395,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.05628658026755853,
+    "frottement": 0.03923494983277592,
+    "accords entre": 0.11842105263157894,
+    "densité / voulue": 1.1522899159663866
+   },
+   "notes au hasard": {
+    "communes": 0.02456702517082583,
+    "diversité": 0.9525168074659804,
+    "rythme": 0.4757162196549992,
+    "hors contexte": 0.06006738363181441,
+    "frottement": 0.1138751264624216,
+    "accords entre": 0.2371967654986523,
+    "densité / voulue": 1.2162316176470587
+   },
+   "modèle, libre": {
+    "communes": 0.07506883521699348,
+    "diversité": 0.8668748078240947,
+    "rythme": 0.7359633000986565,
+    "hors contexte": 0.12451773442826447,
+    "frottement": 0.022609437434617824,
+    "accords entre": 0.37967914438502676,
+    "densité / voulue": 1.0955643621084799
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.07761619919873515,
+    "diversité": 0.8452621153567181,
+    "rythme": 1.0,
+    "hors contexte": 0.11620558662034636,
+    "frottement": 0.02526045361643188,
+    "accords entre": 0.2236842105263158,
+    "densité / voulue": 1.4083871275783042
+   }
+  },
+  "Chopin / Etudes_op_10_12": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 0.9967948717948718,
+    "hors contexte": 0.13349835563384457,
+    "frottement": 0.14887136282220087,
+    "accords entre": 0.136986301369863,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.21892724940652838,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.03721153846153846,
+    "frottement": 0.11179445554445555,
+    "accords entre": 0.13286713286713286,
+    "densité / voulue": 1.0628056707155538
+   },
+   "notes au hasard": {
+    "communes": 0.017807238269347114,
+    "diversité": 0.9731767218329097,
+    "rythme": 0.3751860451220712,
+    "hors contexte": 0.021279389712212236,
+    "frottement": 0.1618474088721505,
+    "accords entre": 0.2433679354094579,
+    "densité / voulue": 0.9883297803014127
+   },
+   "modèle, libre": {
+    "communes": 0.07678969861026137,
+    "diversité": 0.9237115424107993,
+    "rythme": 0.812877851339107,
+    "hors contexte": 0.14132231133164805,
+    "frottement": 0.031145431993219643,
+    "accords entre": 0.38663484486873506,
+    "densité / voulue": 0.9525095624809715
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.0757828477663442,
+    "diversité": 0.9055889452372489,
+    "rythme": 1.0,
+    "hors contexte": 0.12829194807803096,
+    "frottement": 0.03529472137398297,
+    "accords entre": 0.30244755244755245,
+    "densité / voulue": 1.1350012022604967
+   }
+  },
+  "Chopin / Polonaises_53": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 0.8891481682886145,
+    "hors contexte": 0.1733257487000776,
+    "frottement": 0.08380800150373233,
+    "accords entre": 0.8773584905660378,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.3208710036019673,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.03793011373769801,
+    "frottement": 0.07431067294129091,
+    "accords entre": 0.8878504672897196,
+    "densité / voulue": 0.9450362080707729
+   },
+   "notes au hasard": {
+    "communes": 0.04141429379433103,
+    "diversité": 0.948834208934011,
+    "rythme": 0.46687620633650817,
+    "hors contexte": 0.05891363022458318,
+    "frottement": 0.2067774655799219,
+    "accords entre": 0.38551859099804303,
+    "densité / voulue": 0.9490063398111226
+   },
+   "modèle, libre": {
+    "communes": 0.1199248048931589,
+    "diversité": 0.8788638079811385,
+    "rythme": 0.8085644425010221,
+    "hors contexte": 0.14074733003733259,
+    "frottement": 0.022619979593669955,
+    "accords entre": 0.5592515592515592,
+    "densité / voulue": 0.8109193689190639
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.12959860164964318,
+    "diversité": 0.8523253281279477,
+    "rythme": 1.0,
+    "hors contexte": 0.1360794677864539,
+    "frottement": 0.02219812199958933,
+    "accords entre": 0.5397196261682243,
+    "densité / voulue": 0.8190180334875561
+   }
+  },
+  "Chopin / Sonata_2_4th": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.046875,
+    "frottement": 0.0,
+    "accords entre": 1.0,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.15104166666666666,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.0,
+    "frottement": 0.0,
+    "accords entre": 1.0,
+    "densité / voulue": 1.0
+   },
+   "notes au hasard": {
+    "communes": 0.022523763812912594,
+    "diversité": 0.9715211544646685,
+    "rythme": 0.3269185304225964,
+    "hors contexte": 0.0,
+    "frottement": 0.19770824192357958,
+    "accords entre": 0.25157232704402516,
+    "densité / voulue": 1.0911458333333335
+   },
+   "modèle, libre": {
+    "communes": 0.07934575891484655,
+    "diversité": 0.912633950367397,
+    "rythme": 0.9212700411002042,
+    "hors contexte": 0.06376762206372286,
+    "frottement": 0.021781266138347535,
+    "accords entre": 0.6058201058201058,
+    "densité / voulue": 1.1959635416666667
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.09493941568149686,
+    "diversité": 0.9151230940375017,
+    "rythme": 1.0,
+    "hors contexte": 0.06783007493777926,
+    "frottement": 0.025806413013464168,
+    "accords entre": 0.6534090909090909,
+    "densité / voulue": 1.1360677083333333
+   }
+  },
+  "Debussy / Pour_le_Piano_1": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.026666666666666665,
+    "frottement": 0.06346153846153846,
+    "accords entre": 0.03571428571428571,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.33719733852645245,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.010416666666666666,
+    "frottement": 0.025,
+    "accords entre": 0.03571428571428571,
+    "densité / voulue": 0.9716228893058162
+   },
+   "notes au hasard": {
+    "communes": 0.023463945188177647,
+    "diversité": 0.9470983042416543,
+    "rythme": 0.3258838823568554,
+    "hors contexte": 0.019650774629511054,
+    "frottement": 0.09708282908364183,
+    "accords entre": 0.18579234972677597,
+    "densité / voulue": 1.0152889673693117
+   },
+   "modèle, libre": {
+    "communes": 0.06922381546878634,
+    "diversité": 0.9125950019846114,
+    "rythme": 0.7446054064068138,
+    "hors contexte": 0.2392796814549012,
+    "frottement": 0.018993134324755013,
+    "accords entre": 0.22807017543859648,
+    "densité / voulue": 0.9001755233050068
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.07845192214570779,
+    "diversité": 0.892091253438386,
+    "rythme": 1.0,
+    "hors contexte": 0.23683606784098346,
+    "frottement": 0.02914488196703182,
+    "accords entre": 0.19419642857142858,
+    "densité / voulue": 1.1982881994261119
+   }
+  },
+  "Liszt / Concert_Etude_S145_1": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 0.9932897071872228,
+    "hors contexte": 0.06569124423963134,
+    "frottement": 0.0638135240655402,
+    "accords entre": 0.2559241706161137,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.24172967671695728,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.011173759624303514,
+    "frottement": 0.0723031115514922,
+    "accords entre": 0.29743589743589743,
+    "densité / voulue": 1.009108422939068
+   },
+   "notes au hasard": {
+    "communes": 0.03185008093368625,
+    "diversité": 0.9517228770166561,
+    "rythme": 0.4601617111199851,
+    "hors contexte": 0.015565548824863827,
+    "frottement": 0.16782557744586762,
+    "accords entre": 0.2871900826446281,
+    "densité / voulue": 0.9386749551971327
+   },
+   "modèle, libre": {
+    "communes": 0.10137502421518993,
+    "diversité": 0.9257191909064745,
+    "rythme": 0.843650856693471,
+    "hors contexte": 0.11464479975843124,
+    "frottement": 0.023031638402524722,
+    "accords entre": 0.48406676783004554,
+    "densité / voulue": 1.001400649641577
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.11607293265557868,
+    "diversité": 0.893754405294943,
+    "rythme": 1.0,
+    "hors contexte": 0.10503556880113825,
+    "frottement": 0.022531769483581404,
+    "accords entre": 0.43846153846153846,
+    "densité / voulue": 1.1628733838965695
+   }
+  },
+  "Liszt / Concert_Etude_S145_2": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 0.9898648648648649,
+    "hors contexte": 0.09764703205879677,
+    "frottement": 0.12513658043069809,
+    "accords entre": 0.28865979381443296,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.2714986063980459,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.009615384615384616,
+    "frottement": 0.04550559090032774,
+    "accords entre": 0.3645833333333333,
+    "densité / voulue": 1.1024035419623655
+   },
+   "notes au hasard": {
+    "communes": 0.06569260979993055,
+    "diversité": 0.9244057656085665,
+    "rythme": 0.4712789457650566,
+    "hors contexte": 0.02589002611684063,
+    "frottement": 0.16887255599203413,
+    "accords entre": 0.33276740237691,
+    "densité / voulue": 1.097792133343604
+   },
+   "modèle, libre": {
+    "communes": 0.16751776052613157,
+    "diversité": 0.8304436450692275,
+    "rythme": 0.873345567087305,
+    "hors contexte": 0.09443436254392171,
+    "frottement": 0.01856050764720782,
+    "accords entre": 0.5267605633802817,
+    "densité / voulue": 1.1479293818632053
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.17373748424088997,
+    "diversité": 0.8354997461419988,
+    "rythme": 1.0,
+    "hors contexte": 0.07031080636621573,
+    "frottement": 0.031757610504184366,
+    "accords entre": 0.53125,
+    "densité / voulue": 1.1639922346539993
+   }
+  },
+  "Liszt / Transcendental_Etudes_10": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 0.9297348484848484,
+    "hors contexte": 0.1447155315614618,
+    "frottement": 0.055784883720930226,
+    "accords entre": 0.6323529411764706,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.19753310052409864,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.0,
+    "frottement": 0.04308922558922559,
+    "accords entre": 0.5466666666666666,
+    "densité / voulue": 1.0640676910299003
+   },
+   "notes au hasard": {
+    "communes": 0.03560860850013835,
+    "diversité": 0.9561493738895208,
+    "rythme": 0.4649470365723177,
+    "hors contexte": 0.00789944034679089,
+    "frottement": 0.2622921571231911,
+    "accords entre": 0.36553030303030304,
+    "densité / voulue": 1.0326635174418604
+   },
+   "modèle, libre": {
+    "communes": 0.11162839774085197,
+    "diversité": 0.8848741312753601,
+    "rythme": 0.8343571909672453,
+    "hors contexte": 0.09916982665935133,
+    "frottement": 0.020021507622129606,
+    "accords entre": 0.49044585987261147,
+    "densité / voulue": 1.0382657634274641
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.09904203368904294,
+    "diversité": 0.8954209663153345,
+    "rythme": 1.0,
+    "hors contexte": 0.12246270864025408,
+    "frottement": 0.020003110182730124,
+    "accords entre": 0.41,
+    "densité / voulue": 0.9933856762181617
+   }
+  },
+  "Liszt / Transcendental_Etudes_11": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 0.8741062421129964,
+    "hors contexte": 0.1274859943977591,
+    "frottement": 0.056527269027269025,
+    "accords entre": 0.5178571428571429,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.18157735457158664,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.02586206896551724,
+    "frottement": 0.05980603448275862,
+    "accords entre": 0.5148514851485149,
+    "densité / voulue": 0.8359469454647294
+   },
+   "notes au hasard": {
+    "communes": 0.02788009561989362,
+    "diversité": 0.9639829876240065,
+    "rythme": 0.3853064674771222,
+    "hors contexte": 0.03775636024277328,
+    "frottement": 0.1681497736881264,
+    "accords entre": 0.2842535787321063,
+    "densité / voulue": 0.9315423415440516
+   },
+   "modèle, libre": {
+    "communes": 0.11694462523805203,
+    "diversité": 0.8787427613823784,
+    "rythme": 0.7918155292658529,
+    "hors contexte": 0.11249141570480645,
+    "frottement": 0.032823077007293255,
+    "accords entre": 0.5319148936170213,
+    "densité / voulue": 1.0160372702549516
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.11388507102668437,
+    "diversité": 0.8363109885422064,
+    "rythme": 1.0,
+    "hors contexte": 0.10253336552759522,
+    "frottement": 0.016616022496274946,
+    "accords entre": 0.4752475247524752,
+    "densité / voulue": 0.9095045918387231
+   }
+  },
+  "Liszt / Transcendental_Etudes_3": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 0.9910714285714286,
+    "hors contexte": 0.07886769028073376,
+    "frottement": 0.12470260717543327,
+    "accords entre": 0.5370370370370371,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.21004566284043483,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.011519607843137256,
+    "frottement": 0.12124681998403225,
+    "accords entre": 0.4807692307692308,
+    "densité / voulue": 0.9490299555516948
+   },
+   "notes au hasard": {
+    "communes": 0.04029215330141371,
+    "diversité": 0.952974026166985,
+    "rythme": 0.3570213583106574,
+    "hors contexte": 0.005224094496786673,
+    "frottement": 0.20431090973091443,
+    "accords entre": 0.2885304659498208,
+    "densité / voulue": 1.020163294585849
+   },
+   "modèle, libre": {
+    "communes": 0.15099788235832695,
+    "diversité": 0.7924114870491628,
+    "rythme": 0.8821783568276409,
+    "hors contexte": 0.05267844363035823,
+    "frottement": 0.02310665964006886,
+    "accords entre": 0.44642857142857145,
+    "densité / voulue": 1.1008082157878354
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.15439581226200566,
+    "diversité": 0.7725745369973278,
+    "rythme": 1.0,
+    "hors contexte": 0.06996196148585644,
+    "frottement": 0.022612274134013264,
+    "accords entre": 0.5432692307692307,
+    "densité / voulue": 0.9831444597069597
+   }
+  },
+  "Rachmaninoff / Preludes_op_23_6": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.03516069184271949,
+    "frottement": 0.13171947100518527,
+    "accords entre": 0.40476190476190477,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.06016298684664174,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.0266679748822606,
+    "frottement": 0.08574917146345717,
+    "accords entre": 0.3614457831325301,
+    "densité / voulue": 0.8990129973712924
+   },
+   "notes au hasard": {
+    "communes": 0.024286111208343546,
+    "diversité": 0.9643076106248406,
+    "rythme": 0.41015275669325285,
+    "hors contexte": 0.035107966083977975,
+    "frottement": 0.20082120307016843,
+    "accords entre": 0.27490774907749077,
+    "densité / voulue": 0.946839139163448
+   },
+   "modèle, libre": {
+    "communes": 0.10128763270769534,
+    "diversité": 0.8947108159199001,
+    "rythme": 0.8405961151375311,
+    "hors contexte": 0.022786790791106647,
+    "frottement": 0.016286627332481853,
+    "accords entre": 0.5220883534136547,
+    "densité / voulue": 0.8746007496727543
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.11227423989371914,
+    "diversité": 0.8749211134319614,
+    "rythme": 1.0,
+    "hors contexte": 0.024792313789276703,
+    "frottement": 0.022182338972657128,
+    "accords entre": 0.4578313253012048,
+    "densité / voulue": 1.0345430419235144
+   }
+  },
+  "Schubert / Impromptu_op.90_D.899_4": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.11199675324675325,
+    "frottement": 0.038482142857142854,
+    "accords entre": 0.045454545454545456,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.19686256434595306,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.017857142857142856,
+    "frottement": 0.07142857142857142,
+    "accords entre": 0.045454545454545456,
+    "densité / voulue": 0.9778598484848484
+   },
+   "notes au hasard": {
+    "communes": 0.03399118664015914,
+    "diversité": 0.9581564399563243,
+    "rythme": 0.27982156148016196,
+    "hors contexte": 0.01452168880837359,
+    "frottement": 0.09261675767597252,
+    "accords entre": 0.17311608961303462,
+    "densité / voulue": 1.0186194534632034
+   },
+   "modèle, libre": {
+    "communes": 0.14214908571241613,
+    "diversité": 0.8543851742737456,
+    "rythme": 0.7936311039865838,
+    "hors contexte": 0.1345995201509283,
+    "frottement": 0.0316413188326888,
+    "accords entre": 0.3670212765957447,
+    "densité / voulue": 1.023605248917749
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.17041325802792942,
+    "diversité": 0.7980992150024582,
+    "rythme": 1.0,
+    "hors contexte": 0.12064206894487932,
+    "frottement": 0.02431260561361576,
+    "accords entre": 0.26136363636363635,
+    "densité / voulue": 1.1449956033549782
+   }
+  },
+  "Schubert / Piano_Sonatas_664-1": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 0.9095231110120816,
+    "hors contexte": 0.06276434293675673,
+    "frottement": 0.03206946310394586,
+    "accords entre": 0.08928571428571429,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.11320881528039305,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.027584134615384615,
+    "frottement": 0.009703947368421052,
+    "accords entre": 0.3877551020408163,
+    "densité / voulue": 1.2965349305866547
+   },
+   "notes au hasard": {
+    "communes": 0.018991386339957048,
+    "diversité": 0.9699305610056376,
+    "rythme": 0.24188898420344218,
+    "hors contexte": 0.01789712024087024,
+    "frottement": 0.12782762553843047,
+    "accords entre": 0.1676923076923077,
+    "densité / voulue": 1.386865576951784
+   },
+   "modèle, libre": {
+    "communes": 0.1035383909973803,
+    "diversité": 0.8687245655632587,
+    "rythme": 0.8468470699673377,
+    "hors contexte": 0.09055009548363509,
+    "frottement": 0.02428568565040132,
+    "accords entre": 0.33884297520661155,
+    "densité / voulue": 1.3302170411006617
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.10538412281863838,
+    "diversité": 0.8921357841918565,
+    "rythme": 1.0,
+    "hors contexte": 0.09513699367896317,
+    "frottement": 0.01708584424169262,
+    "accords entre": 0.3520408163265306,
+    "densité / voulue": 1.2082891725133105
+   }
+  },
+  "Schubert / Piano_Sonatas_664-3": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 0.8968750000000001,
+    "hors contexte": 0.025,
+    "frottement": 0.060039592760181,
+    "accords entre": 0.4864864864864865,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.19039174921527863,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.010416666666666666,
+    "frottement": 0.022058823529411763,
+    "accords entre": 0.41333333333333333,
+    "densité / voulue": 1.2068940727028963
+   },
+   "notes au hasard": {
+    "communes": 0.023136406754403684,
+    "diversité": 0.9553497998276435,
+    "rythme": 0.4637695741662799,
+    "hors contexte": 0.011589105339105338,
+    "frottement": 0.09991243296672467,
+    "accords entre": 0.2975517890772128,
+    "densité / voulue": 1.162438999249661
+   },
+   "modèle, libre": {
+    "communes": 0.11408054158216951,
+    "diversité": 0.8894242977366316,
+    "rythme": 0.8442965701860321,
+    "hors contexte": 0.05481420372013368,
+    "frottement": 0.015765972638628632,
+    "accords entre": 0.44299674267100975,
+    "densité / voulue": 1.1993910042163718
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.11329176242747388,
+    "diversité": 0.8658276033611397,
+    "rythme": 1.0,
+    "hors contexte": 0.05046061384741102,
+    "frottement": 0.01862545600966926,
+    "accords entre": 0.44333333333333336,
+    "densité / voulue": 1.2837433535962948
+   }
+  },
+  "Schubert / Wanderer_fantasie": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 0.9375,
+    "hors contexte": 0.1624465811965812,
+    "frottement": 0.009615384615384616,
+    "accords entre": 0.375,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.14341837503768465,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.011904761904761904,
+    "frottement": 0.007792207792207792,
+    "accords entre": 0.37142857142857144,
+    "densité / voulue": 1.1322115384615385
+   },
+   "notes au hasard": {
+    "communes": 0.016889383725291404,
+    "diversité": 0.9646954503690554,
+    "rythme": 0.2701628586330354,
+    "hors contexte": 0.008448319544125466,
+    "frottement": 0.1338519459577397,
+    "accords entre": 0.19786096256684493,
+    "densité / voulue": 1.243270184676435
+   },
+   "modèle, libre": {
+    "communes": 0.07919525678472515,
+    "diversité": 0.8505681057368392,
+    "rythme": 0.7671328167251436,
+    "hors contexte": 0.18127288848844303,
+    "frottement": 0.012593610975179002,
+    "accords entre": 0.49523809523809526,
+    "densité / voulue": 1.2090497176434676
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.09578735691425501,
+    "diversité": 0.8749352696127362,
+    "rythme": 0.9375,
+    "hors contexte": 0.1948308575995088,
+    "frottement": 0.007957201101528895,
+    "accords entre": 0.3918918918918919,
+    "densité / voulue": 0.9376573946886446
+   }
+  },
+  "Schumann / Toccata": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.054059829059829055,
+    "frottement": 0.05345848595848596,
+    "accords entre": 0.9861111111111112,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.24825798374905517,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.02277327935222672,
+    "frottement": 0.09756571612978934,
+    "accords entre": 0.9583333333333334,
+    "densité / voulue": 0.9621344627594628
+   },
+   "notes au hasard": {
+    "communes": 0.06966376234594066,
+    "diversité": 0.920350011197456,
+    "rythme": 0.4234040269391385,
+    "hors contexte": 0.0027791501976284585,
+    "frottement": 0.18423769396164028,
+    "accords entre": 0.4116766467065868,
+    "densité / voulue": 0.9928631524725274
+   },
+   "modèle, libre": {
+    "communes": 0.17615529453092155,
+    "diversité": 0.8348488237240996,
+    "rythme": 0.948624241363212,
+    "hors contexte": 0.08180899644417362,
+    "frottement": 0.017937988630432087,
+    "accords entre": 0.7638888888888888,
+    "densité / voulue": 0.9251081412800163
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.17296791204772477,
+    "diversité": 0.795833736788581,
+    "rythme": 1.0,
+    "hors contexte": 0.07866531210644981,
+    "frottement": 0.02231161078638789,
+    "accords entre": 0.8159722222222222,
+    "densité / voulue": 0.9867236467236467
+   }
+  },
+  "Schumann / Toccata_repeat": {
+   "original": {
+    "communes": 1.0,
+    "diversité": NaN,
+    "rythme": 0.9958333333333333,
+    "hors contexte": 0.1308137054104796,
+    "frottement": 0.06448412698412698,
+    "accords entre": 0.7692307692307693,
+    "densité / voulue": 1.0
+   },
+   "recopie de la voisine": {
+    "communes": 0.15588488603950723,
+    "diversité": NaN,
+    "rythme": 1.0,
+    "hors contexte": 0.010322822822822823,
+    "frottement": 0.03916416416416416,
+    "accords entre": 0.8552631578947368,
+    "densité / voulue": 1.0366462074262408
+   },
+   "notes au hasard": {
+    "communes": 0.03668069529991072,
+    "diversité": 0.948341341862464,
+    "rythme": 0.41273296720818675,
+    "hors contexte": 0.01255932432716866,
+    "frottement": 0.2272451487540985,
+    "accords entre": 0.3338368580060423,
+    "densité / voulue": 0.9807243106425614
+   },
+   "modèle, libre": {
+    "communes": 0.11948708708118155,
+    "diversité": 0.8774722464427456,
+    "rythme": 0.9223905587876176,
+    "hors contexte": 0.1517688904667756,
+    "frottement": 0.021727514548828212,
+    "accords entre": 0.68,
+    "densité / voulue": 0.9276158920959312
+   },
+   "modèle + rythme de la voisine": {
+    "communes": 0.12831891223414763,
+    "diversité": 0.8616133638913138,
+    "rythme": 1.0,
+    "hors contexte": 0.15489660966593807,
+    "frottement": 0.026620158782400392,
+    "accords entre": 0.6414473684210527,
+    "densité / voulue": 0.9502107688644609
+   }
+  }
+ }
+}

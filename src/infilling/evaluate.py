@@ -5,7 +5,8 @@ import torch
 import torch.nn.functional as Fn
 
 from infilling.representation import grid_to_notes
-from infilling.sampling import anchor_cells, hidden_measures, rhythm_columns, sample_variants, shared_attacks
+from infilling.sampling import (anchor_cells, clean_holds, hidden_measures, rhythm_columns, sample_variants,
+                                shared_attacks)
 
 CLASSE = np.arange(88) % 12          # classe de hauteur de chaque ligne (à une constante près)
 
@@ -121,6 +122,64 @@ def neighbour_sources(metrique, valide, zone):
     return out
 
 
+## Étape 9 : deux références et la diversité
+def _mesures_fenetre(metrique, valide, zone):
+    n = int(valide.sum())
+    bornes = [int(b) for b in np.flatnonzero(np.asarray(metrique[0])) if b < n] + [n]
+    return [(a, e) for a, e in zip(bornes[:-1], bornes[1:]) if zone[a:e].any()]
+
+
+## Référence 1, la recopie : chaque mesure touchée par la zone reprend les colonnes correspondantes de sa voisine
+## visible de même longueur (neighbour_sources) ; sans voisine, silence. Une seule « variante » (déterministe).
+def neighbour_copy(x, masque, metrique, valide):
+    zone = (masque & valide).numpy()
+    n = int(valide.sum())
+    bornes = [int(b) for b in np.flatnonzero(np.asarray(metrique[0])) if b < n] + [n]
+    M = list(zip(bornes[:-1], bornes[1:]))
+    g = x.clone()
+    g[..., torch.from_numpy(zone)] = 0
+    for (a, e), s in zip(_mesures_fenetre(metrique, valide, zone), neighbour_sources(metrique, valide, zone)):
+        if s is None:
+            continue
+        c = M[s - 1][0]
+        cols = a + np.flatnonzero(zone[a:e])
+        g[:, :, cols] = x[:, :, cols - a + c]
+    return clean_holds(g[None], zone)
+
+
+## Référence 2, le hasard : à chaque colonne cachée, chaque hauteur attaque avec sa fréquence d'attaque dans la
+## partie visible de la fenêtre ; chaque note dure la durée médiane des notes visibles (coupée à la fin de la zone).
+def random_notes(x, masque, valide, n_variantes, rng):
+    zone = (masque & valide).numpy()
+    visible = (~masque & valide).numpy()
+    xa = np.asarray(x)
+    freq = xa[0][:, visible].mean(axis=1) if visible.any() else np.zeros(88)
+    durees = [b - a for _, a, b in grid_to_notes(xa) if visible[a]]
+    d = int(np.median(durees)) if durees else 1
+    cols = np.flatnonzero(zone)
+    out = x[None].repeat(n_variantes, 1, 1, 1).clone()
+    out[..., torch.from_numpy(zone)] = 0
+    for v in range(n_variantes):
+        att = rng.random((88, len(cols))) < freq[:, None]
+        for h, j in zip(*np.nonzero(att)):
+            c = cols[j]
+            out[v, 0, h, c] = 1
+            fin = c + 1
+            while fin < min(c + d, len(zone)) and zone[fin]:
+                fin += 1
+            out[v, 1, h, c:fin] = 1
+    return clean_holds(out, zone)
+
+
+## Diversité : 1 − Dice moyen des attaques de la zone entre deux variantes de la même fenêtre (0 = toutes pareilles)
+def diversity(variantes, zone):
+    A = [np.asarray(v)[0][:, zone].astype(bool) for v in variantes]
+    paires = [(i, j) for i in range(len(A)) for j in range(i + 1, len(A))]
+    if not paires:
+        return float("nan")
+    return float(np.mean([1 - _dice(A[i], A[j]) for i, j in paires]))
+
+
 MESURES = ["densité / voulue", "écart par mesure", "communes", "attaques", "rythme", "hors contexte", "frottement", "demi-ton voisin",
            "accords barre", "accords temps", "accords entre", "graves", "accord après accord"]
 
@@ -128,7 +187,7 @@ MESURES = ["densité / voulue", "écart par mesure", "communes", "attaques", "ry
 ## Les mesures, sur des fenêtres : l'original, puis les variantes de chaque tirage
 def variant_measures(modeles, dataset, ks, n_variantes=4, reglages=None, ancrages_par_mesure=0,
                      facteur_densite=None, rythme_voisin=False):
-    """modeles : {nom: réseau} ; reglages : {nom: arguments de sample_variants} (facultatif) ;
+    """modeles : {nom: réseau, ou fonction (x, masque, metrique, valide, k) -> [N, 2, 88, L]} ; reglages : {nom: arguments de sample_variants} (facultatif) ;
     ancrages_par_mesure : vraies notes imposées par mesure touchée par la zone (tirées avec la graine k).
     Renvoie {"original" | nom: {mesure: valeur}} :
     communes = attaques communes avec l'original, ancrages non comptés (Dice) ; respect = part des
@@ -145,7 +204,7 @@ def variant_measures(modeles, dataset, ks, n_variantes=4, reglages=None, ancrage
     respect rythme = Dice entre les instants joués et ceux de la source, sur les colonnes sous contrôle
     (pour l'original : à quel point Bach reprend déjà le rythme de la voisine)."""
     reglages = reglages or {}
-    moy = {c: {m: [] for m in MESURES[:8] + ["respect", "respect rythme"]} for c in ["original", *modeles]}
+    moy = {c: {m: [] for m in MESURES[:8] + ["respect", "respect rythme", "diversité"]} for c in ["original", *modeles]}
     cpt = {c: {} for c in ["original", *modeles]}
     for k in ks:
         x, masque, metrique, valide = dataset[k]
@@ -164,10 +223,15 @@ def variant_measures(modeles, dataset, ks, n_variantes=4, reglages=None, ancrage
         regle, permis = rhythm_columns(x, metrique, valide, zone, rythme) if rythme else (None, None)
         grilles = {"original": [x]}
         for nom, m in modeles.items():
+            if not isinstance(m, torch.nn.Module):                       # référence ou réglage tout fait
+                grilles[nom] = list(m(x, masque, metrique, valide, k))
+                continue
             grilles[nom] = list(sample_variants(m, x, masque, metrique, valide, n_variantes, graine=int(k),
                                                 ancrages=ancrages, densite=densite, rythme=rythme,
                                                 **reglages.get(nom, {})))
         for c, gs in grilles.items():
+            if len(gs) > 1:
+                moy[c]["diversité"].append(diversity(gs, zone))
             for g in gs:
                 obtenu = [int(torch.as_tensor(np.asarray(g))[0][:, cols].sum()) for cols in mesures]
                 if regle is not None:
@@ -233,3 +297,76 @@ def anchor_losses(model, dataset, ks, n_par_mesure):
             somme["avec"] += perte(x2, masque & ~cols)
         cases += cible.numel()
     return {c: s / cases for c, s in somme.items()}
+
+
+## Étape 9 : évaluation sur le test
+TEST_MESURES = ["communes", "diversité", "rythme", "hors contexte", "frottement", "accords entre", "densité / voulue"]
+
+
+def test_dataset(pieces, S, F, E):
+    """Fenêtres des pièces de test, masques tirés une fois pour toutes (graine d'entraînement + 2)."""
+    from infilling.train import WindowDataset
+    return WindowDataset([p for p in pieces if p["split"] == "test"], S, F, E["graine"] + 2, masques_fixes=True)
+
+
+def test_windows(dataset, par_piece, graine=0):
+    """{numéro de pièce: [fenêtres]} : par pièce, par_piece fenêtres tirées parmi context_windows (graine fixe)."""
+    from infilling.train import context_windows
+    rng = np.random.default_rng(graine)
+    groupes = {}
+    for k in context_windows(dataset):
+        groupes.setdefault(dataset.index[k][0], []).append(k)
+    return {i: sorted(rng.choice(ks, min(par_piece, len(ks)), replace=False).tolist())
+            for i, ks in sorted(groupes.items())}
+
+
+def test_methods(model, n_variantes=4):
+    """Les quatre méthodes de l'étape 9 : {nom: fonction (x, masque, metrique, valide, k) -> [N, 2, 88, L]}."""
+    def rythme_voisin(x, masque, metrique, valide, k):
+        r = neighbour_sources(metrique, valide, (masque & valide).numpy())
+        return sample_variants(model, x, masque, metrique, valide, n_variantes, graine=int(k),
+                               rythme=None if all(s is None for s in r) else r)
+    return {
+        "recopie de la voisine": lambda x, masque, metrique, valide, k: neighbour_copy(x, masque, metrique, valide),
+        "notes au hasard": lambda x, masque, metrique, valide, k:
+            random_notes(x, masque, valide, n_variantes, np.random.default_rng(int(k))),
+        "modèle, libre": lambda x, masque, metrique, valide, k:
+            sample_variants(model, x, masque, metrique, valide, n_variantes, graine=int(k)),
+        "modèle + rythme de la voisine": rythme_voisin,
+    }
+
+
+def summarize(par_piece, cles):
+    """par_piece : liste de {méthode: {mesure: valeur}} (une par pièce) -> {méthode: {mesure: (moyenne, marge)}},
+    marge = 2 erreurs types sur les pièces (valeurs manquantes ignorées)."""
+    out = {}
+    for c in cles:
+        out[c] = {}
+        for m in TEST_MESURES:
+            v = np.array([d[c][m] for d in par_piece], dtype=float)
+            v = v[~np.isnan(v)]
+            moyenne = float(v.mean()) if len(v) else float("nan")
+            marge = float(2 * v.std(ddof=1) / np.sqrt(len(v))) if len(v) > 1 else float("nan")
+            out[c][m] = (moyenne, marge)
+    return out
+
+
+def test_evaluation(model, dataset, fenetres, n_variantes=4, progression=None):
+    """fenetres : sortie de test_windows. Renvoie (par pièce, toutes pièces, par compositeur).
+    Chaque pièce compte une fois : mesures moyennées sur ses fenêtres, puis sur les pièces."""
+    methodes = test_methods(model, n_variantes)
+    par_piece = {}
+    for n, (i, ks) in enumerate(fenetres.items()):
+        compositeur, titre = dataset.pieces[i]["row"]["composer"], dataset.pieces[i]["row"]["title"]
+        r = variant_measures(methodes, dataset, ks, n_variantes)
+        par_piece[f"{compositeur} / {titre}"] = {c: {m: r[c][m] for m in TEST_MESURES} for c in r}
+        if progression:
+            progression(n + 1, len(fenetres), compositeur, titre)
+    cles = ["original", *methodes]
+    toutes = summarize(list(par_piece.values()), cles)
+    groupes = {}
+    for nom, d in par_piece.items():
+        c = nom.split(" / ")[0]
+        groupes.setdefault(c if c in ("Bach", "Beethoven") else "autres", []).append(d)
+    par_compositeur = {g: summarize(ds, cles) | {"n_pieces": len(ds)} for g, ds in groupes.items()}
+    return par_piece, toutes, par_compositeur
