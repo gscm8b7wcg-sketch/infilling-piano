@@ -5,7 +5,7 @@ import torch
 import torch.nn.functional as Fn
 
 from infilling.representation import grid_to_notes
-from infilling.sampling import anchor_cells, sample_variants, shared_attacks
+from infilling.sampling import anchor_cells, hidden_measures, rhythm_columns, sample_variants, shared_attacks
 
 CLASSE = np.arange(88) % 12          # classe de hauteur de chaque ligne (à une constante près)
 
@@ -95,12 +95,39 @@ def anchors_from_original(x, zone, barres, n_par_mesure, rng):
     return ancrages
 
 
-MESURES = ["communes", "attaques", "rythme", "hors contexte", "frottement", "demi-ton voisin",
+## Densité voulue (étape 8) : facteur × vraies attaques de chaque mesure cachée, arrondi, au moins ses ancrages
+def density_targets(x, mesures, facteur, force_att=None):
+    """x : [2, 88, L] ; mesures : sortie de hidden_measures ; renvoie une liste d'entiers."""
+    x = torch.as_tensor(np.asarray(x))
+    out = []
+    for cols in mesures:
+        n_anc = int(force_att[:, cols].sum()) if force_att is not None else 0
+        out.append(max(int(round(facteur * int(x[0][:, cols].sum()))), n_anc))
+    return out
+
+
+## Source de rythme voisine (étape 8) : pour chaque mesure touchée par la zone, la mesure précédente si elle
+## est visible et de même longueur, sinon la suivante, sinon None (rythme libre). Numéros à partir de 1.
+def neighbour_sources(metrique, valide, zone):
+    zone = np.asarray(zone, dtype=bool)
+    n = int(valide.sum())
+    bornes = [int(b) for b in np.flatnonzero(np.asarray(metrique[0])) if b < n] + [n]
+    M = list(zip(bornes[:-1], bornes[1:]))
+    ok = lambda i, L: 0 <= i < len(M) and not zone[M[i][0]:M[i][1]].any() and M[i][1] - M[i][0] == L
+    out = []
+    for i, (a, e) in enumerate(M):
+        if zone[a:e].any():
+            out.append(next((j + 1 for j in (i - 1, i + 1) if ok(j, e - a)), None))
+    return out
+
+
+MESURES = ["densité / voulue", "écart par mesure", "communes", "attaques", "rythme", "hors contexte", "frottement", "demi-ton voisin",
            "accords barre", "accords temps", "accords entre", "graves", "accord après accord"]
 
 
 ## Les mesures, sur des fenêtres : l'original, puis les variantes de chaque tirage
-def variant_measures(modeles, dataset, ks, n_variantes=4, reglages=None, ancrages_par_mesure=0):
+def variant_measures(modeles, dataset, ks, n_variantes=4, reglages=None, ancrages_par_mesure=0,
+                     facteur_densite=None, rythme_voisin=False):
     """modeles : {nom: réseau} ; reglages : {nom: arguments de sample_variants} (facultatif) ;
     ancrages_par_mesure : vraies notes imposées par mesure touchée par la zone (tirées avec la graine k).
     Renvoie {"original" | nom: {mesure: valeur}} :
@@ -109,9 +136,16 @@ def variant_measures(modeles, dataset, ks, n_variantes=4, reglages=None, ancrage
     attaques = nombre moyen d'attaques dans la zone ; rythme, hors contexte, frottement, demi-ton voisin =
     moyennes par grille ; accords barre / temps / entre = part des colonnes jouées qui sont des accords ;
     graves = part des notes d'accord sous le do central ; accord après accord = part des colonnes jouées
-    qui suivent un accord et sont elles-mêmes un accord."""
+    qui suivent un accord et sont elles-mêmes un accord.
+    facteur_densite (étape 8) : densité voulue = facteur × vraies attaques de chaque mesure cachée, donnée
+    au tirage ; None = le réseau choisit (la densité voulue de référence est alors celle de l'original).
+    densité / voulue = attaques obtenues / voulues dans la zone ; écart par mesure = |obtenues − voulues|
+    moyen, en notes, par mesure cachée.
+    rythme_voisin (étape 8) : chaque mesure cachée reprend le rythme de sa voisine visible (neighbour_sources) ;
+    respect rythme = Dice entre les instants joués et ceux de la source, sur les colonnes sous contrôle
+    (pour l'original : à quel point Bach reprend déjà le rythme de la voisine)."""
     reglages = reglages or {}
-    moy = {c: {m: [] for m in MESURES[:6] + ["respect"]} for c in ["original", *modeles]}
+    moy = {c: {m: [] for m in MESURES[:8] + ["respect", "respect rythme"]} for c in ["original", *modeles]}
     cpt = {c: {} for c in ["original", *modeles]}
     for k in ks:
         x, masque, metrique, valide = dataset[k]
@@ -121,12 +155,26 @@ def variant_measures(modeles, dataset, ks, n_variantes=4, reglages=None, ancrage
         n = int(valide.sum())
         ancrages = anchors_from_original(x, zone, barres, ancrages_par_mesure, np.random.default_rng(int(k)))
         force_att = anchor_cells(ancrages, zone)[0]
+        mesures = hidden_measures(metrique, zone)
+        voulu = density_targets(x, mesures, facteur_densite or 1.0, force_att)
+        densite = voulu if facteur_densite is not None else None
+        rythme = neighbour_sources(metrique, valide, zone) if rythme_voisin else None
+        if rythme is not None and all(s is None for s in rythme):
+            rythme = None
+        regle, permis = rhythm_columns(x, metrique, valide, zone, rythme) if rythme else (None, None)
         grilles = {"original": [x]}
         for nom, m in modeles.items():
             grilles[nom] = list(sample_variants(m, x, masque, metrique, valide, n_variantes, graine=int(k),
-                                                ancrages=ancrages, **reglages.get(nom, {})))
+                                                ancrages=ancrages, densite=densite, rythme=rythme,
+                                                **reglages.get(nom, {})))
         for c, gs in grilles.items():
             for g in gs:
+                obtenu = [int(torch.as_tensor(np.asarray(g))[0][:, cols].sum()) for cols in mesures]
+                if regle is not None:
+                    jouees = torch.as_tensor(np.asarray(g))[0].bool().any(dim=0)
+                    moy[c]["respect rythme"].append(float(_dice(jouees[regle].numpy(), permis[regle].numpy())))
+                moy[c]["densité / voulue"].append(sum(obtenu) / max(sum(voulu), 1))
+                moy[c]["écart par mesure"].append(float(np.mean(np.abs(np.subtract(obtenu, voulu)))))
                 moy[c]["communes"].append(shared_attacks(torch.as_tensor(np.asarray(g)), x, zone, force_att))
                 if ancrages:
                     moy[c]["respect"].append(float(torch.as_tensor(np.asarray(g))[0].bool()[force_att].float().mean()))
@@ -136,7 +184,7 @@ def variant_measures(modeles, dataset, ks, n_variantes=4, reglages=None, ancrage
                 if r is not None:
                     moy[c]["rythme"].append(r)
                 if h is not None:
-                    for m, v in zip(MESURES[3:6], h):
+                    for m, v in zip(MESURES[5:8], h):
                         moy[c][m].append(v)
                 for m, v in chord_counts(g, zone, metrique).items():
                     cpt[c][m] = cpt[c].get(m, 0) + v

@@ -54,10 +54,69 @@ def choose_column(p, n, sonne, generator=None):
     return choisi
 
 
+## Mesures touchées par la zone (étape 8) : pour chacune, ses colonnes cachées ([L] bool)
+def hidden_measures(metrique, zone):
+    """metrique : [2, L] ; zone : [L] bool. Renvoie une liste de [L] bool, dans l'ordre des mesures."""
+    zone = torch.as_tensor(np.asarray(zone, dtype=bool))
+    bornes = list(np.flatnonzero(np.asarray(metrique[0]))) + [len(zone)]
+    out = []
+    for a, b in zip(bornes, bornes[1:]):
+        cols = torch.zeros(len(zone), dtype=torch.bool)
+        cols[a:b] = zone[a:b]
+        if cols.any():
+            out.append(cols)
+    return out
+
+
+## Cran commun ajouté aux logits pour que la somme des probabilités tombe sur le budget (étape 8)
+def density_shift(logits, budget, iterations=40):
+    """logits : tenseur quelconque ; budget >= 0. Renvoie s tel que sigmoid(logits + s).sum() ≈ budget.
+    Même cran pour toutes les cases : l'ordre des préférences du réseau est gardé."""
+    if logits.numel() == 0:
+        return 0.0
+    budget = min(float(budget), logits.numel() - 1e-3)
+    bas, haut = -30.0, 30.0
+    for _ in range(iterations):                        # dichotomie : la somme croît avec s
+        s = (bas + haut) / 2
+        if torch.sigmoid(logits + s).sum() < budget:
+            bas = s
+        else:
+            haut = s
+    return (bas + haut) / 2
+
+
+## Rythme d'une mesure (étape 8) : les instants joués d'une mesure visible, recopiés dans une mesure cachée
+def rhythm_columns(x, metrique, valide, zone, sources):
+    """sources : pour chaque mesure touchée par la zone (ordre de hidden_measures), le numéro (à partir de 1)
+    d'une mesure visible de la fenêtre, de même longueur, dont on reprend le rythme ; None = rythme libre.
+    Renvoie deux [L] bool : regle (colonnes cachées sous contrôle), permis (celles où la source joue)."""
+    zone = np.asarray(zone, dtype=bool)
+    n = int(valide.sum())
+    bornes = [int(b) for b in np.flatnonzero(np.asarray(metrique[0])) if b < n] + [n]
+    M = list(zip(bornes[:-1], bornes[1:]))
+    cachees = [i for i, (a, e) in enumerate(M) if zone[a:e].any()]
+    assert len(sources) == len(cachees), \
+        f"rythme : {len(cachees)} source(s) attendue(s), une par mesure touchée par la zone"
+    regle = torch.zeros(len(zone), dtype=torch.bool)
+    permis = torch.zeros(len(zone), dtype=torch.bool)
+    for i, s in zip(cachees, sources):
+        if s is None:
+            continue
+        assert 1 <= s <= len(M), f"rythme : la fenêtre n'a pas de mesure {s}"
+        (a, e), (c, d) = M[i], M[s - 1]
+        assert not zone[c:d].any() and d - c == e - a, \
+            f"rythme : la mesure {s} doit être visible et de même longueur que la mesure {i + 1}"
+        dedans = torch.from_numpy(zone[a:e].copy())
+        jouees = torch.as_tensor(np.asarray(x[0][:, c:d])).bool().any(dim=0)
+        regle[a:e] |= dedans
+        permis[a:e] |= dedans & jouees
+    return regle, permis
+
+
 @torch.no_grad()
 def sample_variants(model, x, masque, metrique, valide, n_variantes=4, n_passes=None,
                     temperature=1.0, tenue="tirage", seuil_tenue=0.5, colonne="une_par_une",
-                    ancrages=None, graine=0):
+                    ancrages=None, densite=None, rythme=None, graine=0):
     """N variantes de la zone cachée d'une fenêtre.
 
     x [2, 88, L] uint8, masque [L] bool, metrique [2, L], valide [L] bool (une fenêtre, sur le CPU).
@@ -74,6 +133,13 @@ def sample_variants(model, x, masque, metrique, valide, n_variantes=4, n_passes=
     Leurs colonnes d'attaque sont écrites en premier ; la note est imposée, tenue sur sa durée
     (coupée à la fin de la zone), sans autre attaque de la même hauteur pendant ce temps ;
     les autres notes de ces colonnes évitent le demi-ton contre elle (mode une_par_une).
+    Densité (étape 8) : liste d'un nombre d'attaques voulu par mesure touchée par la zone (dans l'ordre,
+    voir hidden_measures), ancrages compris ; None = le réseau choisit. À chaque passe et pour chaque
+    mesure : budget = voulu − attaques déjà écrites − ancrages encore à écrire ; un même cran est ajouté
+    aux logits d'attaque des cases encore cachées de la mesure pour que leurs probabilités somment au budget.
+    Rythme (étape 8) : liste d'une source par mesure touchée par la zone (voir rhythm_columns), mode une_par_une ;
+    dans une mesure sous contrôle, attaques seulement aux instants où la source joue, et au moins une note
+    à chacun (les ancrages restent imposés) ; les hauteurs restent celles du réseau.
     Renvoie [N, 2, 88, L] uint8 : les cases visibles sont celles de x, la zone est remplie.
     """
     assert tenue in ("tirage", "seuil")
@@ -101,12 +167,34 @@ def sample_variants(model, x, masque, metrique, valide, n_variantes=4, n_passes=
         present[CLASSE[force_ten[:, c]]] = True
         voisin_ancrage[:, c] = _voisines(present)[CLASSE] & ~force_ten[:, c]
     met, val = metrique[None].repeat(N, 1, 1), valide[None].repeat(N, 1)
+    mesures = hidden_measures(metrique, zone) if densite is not None else []
+    assert densite is None or len(densite) == len(mesures), \
+        f"densite : {len(mesures)} nombre(s) attendu(s), un par mesure touchée par la zone"
+    regle = permis = torch.zeros(len(zone), dtype=torch.bool)
+    if rythme is not None:
+        assert colonne == "une_par_une", "rythme : mode une_par_une seulement"
+        regle, permis = rhythm_columns(x, metrique, valide, zone, rythme)
+    silence = regle & ~permis                                            # instants muets imposés par le rythme
 
     fait = 0
     for n_col in reveal_schedule(len(colonnes), n_passes or len(colonnes)):
         logits = model(grille.to(device), cache.to(device), met.to(device), val.to(device),
                        None if calque is None else calque.to(device)).cpu()
-        p_att = torch.sigmoid(logits[:, 0] / temperature)                # [N, 88, L]
+        l_att = logits[:, 0] / temperature                                # [N, 88, L]
+        l_att[:, :, silence] = -1e4                                      # rythme : pas d'attaque ici
+        for j, cols_j in enumerate(mesures):                             # densité voulue (étape 8)
+            for v in range(N):
+                reste = cols_j & cache[v]
+                if not reste.any():
+                    continue
+                ecrit = int(grille[v, 0][:, cols_j & ~cache[v]].sum())
+                a_venir = int(force_att[:, reste].sum())
+                libres = ~(bloque | force_ten)[:, reste]                 # cases où le tirage peut placer
+                budget = max(densite[j] - ecrit - a_venir, 0)
+                cases = l_att[v][:, reste]
+                s = density_shift(cases[libres], budget) if budget > 0 else -30.0
+                l_att[v][:, reste] = cases + s
+        p_att = torch.sigmoid(l_att)
         p_ten = torch.sigmoid(logits[:, 1])
         attaque = torch.bernoulli(p_att, generator=g).to(torch.uint8)
         if tenue == "tirage":
@@ -121,8 +209,13 @@ def sample_variants(model, x, masque, metrique, valide, n_variantes=4, n_passes=
                     avant = grille[v, 1, :, c - 1].bool() if c > 0 else torch.zeros(88, dtype=torch.bool)
                     sonne = (ten[v][:, c].bool() & avant) | force_ten[:, c]  # tenues + ancrages
                     n = max(int(attaque[v][:, c].sum()) - int(force_att[:, c].sum()), 0)
+                    if permis[c] and not force_att[:, c].any():
+                        n = max(n, 1)                                    # rythme : au moins une note ici
                     p = p_att[v][:, c] * ~(bloque[:, c] | force_ten[:, c])
-                    attaque[v][:, c] = choose_column(p, n, sonne, g).to(torch.uint8)
+                    choisi = choose_column(p, n, sonne, g)
+                    if permis[c] and not (choisi.any() or force_att[:, c].any()):
+                        choisi = choose_column(p, 1, torch.zeros(88, dtype=torch.bool), g)  # rythme d'abord
+                    attaque[v][:, c] = choisi.to(torch.uint8)
             if ancrages:
                 attaque[v] = (attaque[v].bool() & ~bloque | force_att).to(torch.uint8)
                 ten[v] = (ten[v].bool() | force_ten).to(torch.uint8)

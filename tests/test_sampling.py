@@ -2,8 +2,8 @@ import numpy as np
 import torch
 
 from infilling.model import InfillGRU
-from infilling.sampling import (chain_grids, choose_column, clean_holds, reveal_schedule,
-                                sample_variants, shared_attacks)
+from infilling.sampling import (chain_grids, choose_column, clean_holds, density_shift, hidden_measures,
+                                reveal_schedule, rhythm_columns, sample_variants, shared_attacks)
 
 
 def fenetre_inventee(L=192):
@@ -164,6 +164,76 @@ def test_ancrages_tires_dans_l_original():
     assert anchors_from_original(x, zone, barres, 0, np.random.default_rng(0)) == []
 
 
+def test_cran_de_densite():
+    logits = torch.randn(88, 48) - 3
+    for budget in (0.5, 5, 20, 100):
+        s = density_shift(logits, budget)
+        assert abs(float(torch.sigmoid(logits + s).sum()) - budget) < 1e-3
+    s = density_shift(logits, 10)
+    assert torch.equal((logits + s).argsort(), logits.argsort())          # même ordre de préférence
+
+
+def test_mesures_cachees():
+    _, masque, metrique, valide = fenetre_inventee()
+    m = hidden_measures(metrique, (masque & valide).numpy())
+    assert len(m) == 1 and m[0].sum() == 48 and m[0][48] and not m[0][47]
+    masque2 = torch.zeros(192, dtype=torch.bool)
+    masque2[60:110] = True                                                # à cheval sur deux mesures
+    m2 = hidden_measures(metrique, (masque2 & valide).numpy())
+    assert [int(c.sum()) for c in m2] == [36, 14]
+
+
+def test_densite_respectee():
+    x, masque, metrique, valide = fenetre_inventee()
+    masque = torch.zeros(192, dtype=torch.bool)
+    masque[48:144] = True                                                 # deux mesures cachées
+    zone = (masque & valide).numpy()
+    mesures = hidden_measures(metrique, zone)
+    modele = petit_modele()
+    sans = sample_variants(modele, x, masque, metrique, valide, n_variantes=4, graine=1)
+    assert torch.equal(sans, sample_variants(modele, x, masque, metrique, valide, n_variantes=4, graine=1,
+                                             densite=None))
+    for voulu in ([5, 40], [30, 10]):
+        v = sample_variants(modele, x, masque, metrique, valide, n_variantes=8, densite=voulu, graine=2)
+        obtenu = np.array([[int(g[0][:, cols].sum()) for cols in mesures] for g in v]).mean(axis=0)
+        assert np.all(np.abs(obtenu - voulu) <= 0.2 * np.array(voulu) + 2), (voulu, obtenu)
+    v = sample_variants(modele, x, masque, metrique, valide, n_variantes=4, densite=[0, 0], graine=3)
+    assert int(v[:, 0][..., torch.from_numpy(zone)].sum()) == 0
+    anc = [(60, 50, 3), (64, 100, 2)]
+    v = sample_variants(modele, x, masque, metrique, valide, n_variantes=4, densite=[1, 1], ancrages=anc, graine=4)
+    assert all(int(g[0][:, cols].sum()) == 1 for g in v for cols in mesures)       # les ancrages seuls
+    try:
+        sample_variants(modele, x, masque, metrique, valide, densite=[5])
+        raise AssertionError("un nombre par mesure cachée est exigé")
+    except AssertionError as e:
+        assert "densite" in str(e)
+
+
+def test_rythme_d_une_mesure():
+    from infilling.evaluate import neighbour_sources
+    x, masque, metrique, valide = fenetre_inventee()                     # mesure 2 cachée (colonnes 48-95)
+    zone = (masque & valide).numpy()
+    x = x.clone()
+    x[0, :, 0:48] = 0
+    x[0, 40, 0:48:6] = 1                                                  # mesure 1 : une note toutes les 6 cases
+    regle, permis = rhythm_columns(x, metrique, valide, zone, [1])
+    assert int(regle.sum()) == 48 and torch.equal(torch.nonzero(permis).flatten(), torch.arange(48, 96, 6))
+    assert neighbour_sources(metrique, valide, zone) == [1]
+    modele = petit_modele()
+    v = sample_variants(modele, x, masque, metrique, valide, n_variantes=4, rythme=[1], graine=5)
+    jouees = v[:, 0, :, 48:96].bool().any(dim=1)                          # [N, 48]
+    assert torch.all(jouees == permis[48:96])                             # exactement les instants de la source
+    assert torch.equal(sample_variants(modele, x, masque, metrique, valide, n_variantes=2, graine=5),
+                       sample_variants(modele, x, masque, metrique, valide, n_variantes=2, graine=5, rythme=[None]))
+    assert sample_variants(modele, x, masque, metrique, valide, n_variantes=1, rythme=[3]).shape[0] == 1
+    for mauvais in ([2], [1, 3], [4]):                                    # cachée, mauvais nombre, absente
+        try:
+            sample_variants(modele, x, masque, metrique, valide, rythme=mauvais)
+            raise RuntimeError("source de rythme invalide acceptée")
+        except AssertionError as e:
+            assert "rythme" in str(e)
+
+
 if __name__ == "__main__":
     test_calendrier()
     test_visible_inchange_et_attaque_tenue()
@@ -175,4 +245,8 @@ if __name__ == "__main__":
     test_variantes_une_par_une()
     test_ancrages_respectes()
     test_ancrages_tires_dans_l_original()
+    test_cran_de_densite()
+    test_mesures_cachees()
+    test_densite_respectee()
+    test_rythme_d_une_mesure()
     print("test_sampling : OK")
