@@ -3,7 +3,7 @@ import numpy as np
 import torch
 
 from infilling.asap import read_annotations, score_paths
-from infilling.representation import PITCH_MAX, PITCH_MIN, first_downbeat, grid_to_midi
+from infilling.representation import PITCH_MAX, PITCH_MIN, first_downbeat, grid_to_midi, grid_to_notes
 
 
 ## Nombre de colonnes révélées à chaque passe : parts aussi égales que possible
@@ -301,14 +301,67 @@ def chain_grids(grilles, beats, cases_par_temps, mesures_vides=2):
     return np.concatenate(morceaux, axis=2), temps
 
 
-## Un seul MIDI : l'original (contexte + vraie zone) puis chaque variante, 2 mesures vides entre deux
-def variants_to_midi(x, variantes, piece, debut, fin, cases_par_temps, path, mesures_vides=2):
+## Notation pour la partition : les notes de la zone d'une variante sont alignées sur le vocabulaire rythmique de
+## l'original de la fenêtre (positions d'attaque dans le temps et durées qui y apparaissent). Le contexte est inchangé.
+def quantize_to_reference(grille, x, zone, cases_par_temps):
+    """grille, x : [2, 88, L] ; zone : [L] bool. Renvoie une nouvelle grille [2, 88, L] uint8."""
+    S = cases_par_temps
+    g, x = np.asarray(grille), np.asarray(x)
+    zone = np.asarray(zone, dtype=bool)
+    ref = grid_to_notes(x)
+    positions = sorted({a % S for _, a, _ in ref}) or [0]
+    durees = sorted({b - a for _, a, b in ref}) or [S]
+    sortie = g.copy()
+    sortie[:, :, zone] = 0
+    for h, a, b in grid_to_notes(g):
+        if not zone[a]:
+            continue
+        temps, r = divmod(a, S)
+        cand = [temps * S + p for p in positions] + [(temps + 1) * S + positions[0]]
+        a2 = min(cand, key=lambda c: abs(c - a))
+        d2 = min(durees, key=lambda d: abs(d - (b - a)))
+        if a2 >= len(zone) or not zone[a2]:
+            continue
+        ligne = h - PITCH_MIN                                   # grid_to_notes donne la hauteur MIDI
+        fin = a2 + 1
+        while fin < min(a2 + d2, len(zone)) and zone[fin] and not sortie[0, ligne, fin]:
+            fin += 1
+        sortie[0, ligne, a2] = 1
+        sortie[1, ligne, a2:fin] = 1
+    return sortie
+
+
+## Hauteur qui sépare les deux mains : deux groupes de hauteurs (k-moyennes à 2 centres) sur l'original
+def hand_split(x):
+    hauteurs = np.flatnonzero(np.asarray(x)[0].any(axis=1)) + PITCH_MIN
+    if len(hauteurs) < 2:
+        return 60
+    notes = np.repeat(np.arange(88) + PITCH_MIN, np.asarray(x)[0].sum(axis=1).astype(int))
+    bas, haut = float(notes.min()), float(notes.max())
+    for _ in range(20):
+        coupe = (bas + haut) / 2
+        bas, haut = notes[notes < coupe].mean(), notes[notes >= coupe].mean()
+    return int(np.ceil((bas + haut) / 2))
+
+
+## Un seul MIDI : l'original (contexte + vraie zone) puis chaque variante, 2 mesures vides entre deux.
+## partition=True : deux pistes (mains) et rythmes des variantes alignés sur l'original, pour MuseScore.
+def variants_to_midi(x, variantes, piece, debut, fin, cases_par_temps, path, mesures_vides=2,
+                     partition=False, zone=None):
     n = fin - debut
-    grilles = [np.asarray(x)[:, :, :n]] + [np.asarray(v)[:, :, :n] for v in variantes]
+    S = cases_par_temps
+    variantes = [np.asarray(v)[:, :, :n] for v in variantes]
+    separation = None
+    if partition:
+        assert zone is not None, "partition=True demande la zone cachée"
+        zone = np.asarray(zone, dtype=bool)[:n]
+        variantes = [quantize_to_reference(v, np.asarray(x)[:, :, :n], zone, S) for v in variantes]
+        separation = hand_split(np.asarray(x)[:, :, :n])
+    grilles = [np.asarray(x)[:, :, :n]] + variantes
     beats = window_beats(piece, debut, fin, cases_par_temps)
     assert len(beats) * cases_par_temps == n
     grille, temps = chain_grids(grilles, beats, cases_par_temps, mesures_vides)
-    grid_to_midi(grille, temps, cases_par_temps, path)
+    grid_to_midi(grille, temps, cases_par_temps, path, separation=separation)
 
 
 ## Image : l'original puis les variantes, zone cachée en rouge, barres de mesure en bleu,

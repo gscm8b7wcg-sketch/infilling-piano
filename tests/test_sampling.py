@@ -3,7 +3,7 @@ import torch
 
 from infilling.model import InfillGRU
 from infilling.sampling import (chain_grids, choose_column, clean_holds, density_shift, hidden_measures,
-                                reveal_schedule, rhythm_columns, sample_variants, shared_attacks)
+                                quantize_to_reference, reveal_schedule, rhythm_columns, sample_variants, shared_attacks)
 
 
 def fenetre_inventee(L=192):
@@ -234,6 +234,21 @@ def test_rythme_d_une_mesure():
             assert "rythme" in str(e)
 
 
+def test_alignement_sur_l_original():
+    from infilling.representation import grid_to_notes
+    x, masque, _, valide = fenetre_inventee()
+    zone = (masque & valide).numpy()
+    v = torch.zeros(2, 88, 192, dtype=torch.uint8)
+    v[0, 40, 50] = v[1, 40, 50:55] = 1                                    # une note de 5 cases à la colonne 50
+    q = quantize_to_reference(v, x, zone, 12)
+    notes = [n for n in grid_to_notes(q) if zone[n[1]]]
+    positions = {a % 12 for _, a, _ in grid_to_notes(np.asarray(x))}
+    durees = {b - a for _, a, b in grid_to_notes(np.asarray(x))}
+    assert len(notes) == 1 and notes[0][0] == 40 + 21                       # même hauteur
+    assert notes[0][1] % 12 in positions and notes[0][2] - notes[0][1] in durees
+    assert np.array_equal(q[:, :, ~zone], np.asarray(v)[:, :, ~zone])     # hors zone : inchangé
+
+
 if __name__ == "__main__":
     test_calendrier()
     test_visible_inchange_et_attaque_tenue()
@@ -249,4 +264,5 @@ if __name__ == "__main__":
     test_mesures_cachees()
     test_densite_respectee()
     test_rythme_d_une_mesure()
+    test_alignement_sur_l_original()
     print("test_sampling : OK")

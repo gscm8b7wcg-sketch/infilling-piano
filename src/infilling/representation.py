@@ -106,7 +106,9 @@ def beat_length_quarters(timesig):
 
 
 ## Ecris la grille MIDI lisible par un logiciel
-def grid_to_midi(grid, beats, cases_par_temps, path, velocity=80):
+def grid_to_midi(grid, beats, cases_par_temps, path, velocity=80, separation=None):
+    """separation : hauteur MIDI ; si donnée, deux pistes (main droite >= separation, main gauche en dessous),
+    que MuseScore importe comme deux portées."""
     S = cases_par_temps
     d0 = first_downbeat(beats)
     sig = timesig_per_beat(beats)[d0:]
@@ -118,12 +120,17 @@ def grid_to_midi(grid, beats, cases_par_temps, path, velocity=80):
         return q_debut[j] + (c - j * S) / S * q[j]          # noire = 60 : une noire dure 1 s
 
     pm = pretty_midi.PrettyMIDI(initial_tempo=60)
-    piano = pretty_midi.Instrument(program=0, name="Piano")
+    if separation is None:
+        pistes = [pretty_midi.Instrument(program=0, name="Piano")]
+    else:
+        pistes = [pretty_midi.Instrument(program=0, name="Main droite"),
+                  pretty_midi.Instrument(program=0, name="Main gauche")]
     for p, a, b in grid_to_notes(grid):
-        piano.notes.append(pretty_midi.Note(velocity=velocity, pitch=p,
+        piste = pistes[0] if separation is None or p >= separation else pistes[1]
+        piste.notes.append(pretty_midi.Note(velocity=velocity, pitch=p,
                                             start=colonne_en_secondes(a),
                                             end=colonne_en_secondes(b)))
-    pm.instruments.append(piano)
+    pm.instruments.extend(pistes)
 
     # armure en vigueur au premier début de mesure (elle est notée sur le tout premier temps)
     cle0 = next((b["key"] for b in reversed(beats[:d0 + 1]) if b["key"] is not None), None)

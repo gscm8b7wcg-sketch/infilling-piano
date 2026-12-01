@@ -87,3 +87,16 @@ for n in (0, 1, 2, 4):
         print(f"{'original':26s}" + "".join(f"{r['original'][c]:14.3f}" for c in colonnes))
     for cle in modeles:
         print(f"{f'{cle}, {n} ancrage(s)':26s}" + "".join(f"{r[cle][c]:14.3f}" for c in colonnes))
+
+# %% Et si le compositeur fournit des temps entiers ? Erreur sur un temps cible quand 0, 1, 3... autres temps
+# de la zone sont donnés (zones de 1 ou 2 mesures à 4 temps, toutes les fenêtres à contexte des deux côtés)
+from infilling.evaluate import revealed_beats
+
+S = load_config("representation.json")["cases_par_temps"]
+r = revealed_beats(modeles["avec calque"], val_ds, ks, S)
+for (nm, n), d in r.items():
+    base = r[(nm, 0)]["perte"]
+    print(f"zone de {nm} mesure(s), {n} temps fournis sur {4 * nm} : erreur {d['perte']:.4f} "
+          f"(baisse {100 * (1 - d['perte'] / base):4.1f} %) | chance médiane des vraies notes {100 * d['mediane']:4.1f} % "
+          f"| sûres (> 50 %) {100 * d['sures']:4.1f} % | {d['notes']} notes")
+

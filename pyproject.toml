@@ -9,5 +9,9 @@ requires-python = ">=3.10"
 # torch < 2.15 : avec PyTorch 2.15, le backend mps exige macOS 15 et plante sur macOS 14
 dependencies = ["torch>=2.14,<2.15", "numpy", "pretty_midi", "tqdm", "matplotlib"]
 
+[project.optional-dependencies]
+# partitions des figures du README (scripts/figures_readme.py)
+figures = ["music21"]
+
 [tool.setuptools.packages.find]
 where = ["src"]

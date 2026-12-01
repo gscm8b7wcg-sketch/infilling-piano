@@ -80,3 +80,41 @@ plt.show()
 # un seul MIDI : original, recopie, hasard, modèle libre, modèle + rythme de la voisine
 variants_to_midi(x, variantes, piece, debut, fin, S, dossier / "methodes_bout_a_bout.mid")
 print("écrits dans", dossier)
+
+# %% Figure du README : le compromis « variées » (différence entre variantes) contre « cohérentes » (rythme du contexte)
+T = R["toutes_pieces"]
+points = [("recopie de la voisine", "Recopie de la voisine", "#eb6834", (12, 8), "left", "bottom"),
+          ("notes au hasard", "Notes au hasard", "#eb6834", (-12, 10), "right", "bottom"),
+          ("modèle, libre", "Modèle, libre", "#2a78d6", (-12, -8), "right", "top"),
+          ("modèle + rythme de la voisine", "Modèle + rythme de la voisine", "#2a78d6", (-12, 8), "right", "bottom")]
+fig, ax = plt.subplots(figsize=(7.5, 5.2))
+fig.patch.set_facecolor("#fcfcfb")
+ax.set_facecolor("#fcfcfb")
+ax.axhline(T["original"]["rythme"][0], color="#52514e", lw=1, ls="--", zorder=1)
+ax.text(0.3, T["original"]["rythme"][0] - 0.012, "rythme de l'original", color="#52514e", fontsize=9, ha="center", va="top")
+for cle, nom, couleur, decalage, ha, va in points:
+    x_, y_ = np.nan_to_num(T[cle]["diversité"][0]), T[cle]["rythme"][0]
+    ax.scatter(x_, y_, s=110, color=couleur, edgecolor="#fcfcfb", linewidth=2, zorder=3)
+    frott = round(100 * T[cle]["frottement"][0])
+    ax.annotate(f"{nom}\n{frott} frottements sur 100", (x_, y_), xytext=decalage, textcoords="offset points",
+                ha=ha, va=va, fontsize=9, color="#0b0b0b")
+ax.scatter([], [], s=80, color="#eb6834", label="méthodes naïves")
+ax.scatter([], [], s=80, color="#2a78d6", label="notre modèle")
+ax.legend(loc="lower left", frameon=False, fontsize=9)
+ax.set_xlim(-0.05, 1.05)
+ax.set_ylim(0.3, 1.15)
+ax.set_yticks(np.arange(0.3, 1.01, 0.1))
+ax.set_xlabel("différence entre les variantes d'une même zone  →  plus variées", color="#52514e")
+ax.set_ylabel("ressemblance avec le rythme du contexte  →  plus cohérentes", color="#52514e")
+for s in ("top", "right"):
+    ax.spines[s].set_visible(False)
+for s in ("left", "bottom"):
+    ax.spines[s].set_color("#c3c2b7")
+ax.tick_params(colors="#52514e")
+ax.grid(alpha=0.25)
+ax.set_title(f"{R['fenetres']['pieces']} pièces jamais vues : seul le modèle est à la fois varié et cohérent",
+             fontsize=11, color="#0b0b0b", loc="left")
+fig.tight_layout()
+fig.savefig(SORTIES / "compromis_test.png", dpi=150, facecolor="#fcfcfb")
+fig.savefig(ROOT / "docs" / "figures" / "compromis_test.png", dpi=150, facecolor="#fcfcfb")
+plt.show()

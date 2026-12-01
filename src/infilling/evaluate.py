@@ -299,6 +299,38 @@ def anchor_losses(model, dataset, ks, n_par_mesure):
     return {c: s / cases for c, s in somme.items()}
 
 
+## Temps fournis par le compositeur (étape 7, question de l'apprenant) : dans une zone d'une ou deux mesures
+## de temps entiers, un temps cible est tiré ; on révèle r autres temps entiers (vraies colonnes) et on mesure,
+## sur le temps cible, la perte des attaques et la probabilité donnée aux vraies attaques.
+@torch.no_grad()
+def revealed_beats(model, dataset, ks, cases_par_temps, reveles=(0, 1, 3, "tous sauf un")):
+    """Renvoie {(mesures cachées, r): {"perte", "mediane", "sures", "notes"}} ; r = temps révélés.
+    "mediane" : probabilité médiane des vraies attaques du temps cible ; "sures" : part au-dessus de 0,5."""
+    S = cases_par_temps
+    acc = {}
+    for k in ks:
+        x, masque, metrique, valide = dataset[k]
+        z = np.flatnonzero((masque & valide).numpy())
+        if len(z) not in (4 * S, 8 * S) or int(np.asarray(metrique[1])[z].sum()) != len(z) // S:
+            continue                                                    # zone de 1 ou 2 mesures de 4 temps
+        temps = [z[i * S:(i + 1) * S] for i in range(len(z) // S)]
+        rng = np.random.default_rng(int(k))
+        cible = int(rng.integers(len(temps)))
+        autres = rng.permutation([t for t in range(len(temps)) if t != cible])
+        for r in sorted({len(temps) - 1 if r == "tous sauf un" else r for r in reveles}):
+            mm = masque.clone()
+            for t in autres[:r]:
+                mm[temps[t]] = False
+            lg = model(x[None], mm[None], metrique[None], valide[None])[0, 0][:, temps[cible]]
+            vrai = x[0][:, temps[cible]].float()
+            d = acc.setdefault((len(temps) // 4, r), {"perte": 0.0, "cases": 0, "p": []})
+            d["perte"] += float(Fn.binary_cross_entropy_with_logits(lg, vrai, reduction="sum"))
+            d["cases"] += vrai.numel()
+            d["p"] += torch.sigmoid(lg)[vrai.bool()].tolist()
+    return {c: {"perte": d["perte"] / d["cases"], "mediane": float(np.median(d["p"])),
+                "sures": float(np.mean(np.array(d["p"]) > 0.5)), "notes": len(d["p"])} for c, d in sorted(acc.items())}
+
+
 ## Étape 9 : évaluation sur le test
 TEST_MESURES = ["communes", "diversité", "rythme", "hors contexte", "frottement", "accords entre", "densité / voulue"]
 

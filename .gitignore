@@ -16,3 +16,6 @@ __pycache__/
 CLAUDE.md
 notes/
 .claude/
+
+# Réglages de l'éditeur (VS Code) : propres à chaque machine
+.vscode/
