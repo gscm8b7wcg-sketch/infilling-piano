@@ -17,7 +17,7 @@ Mon objectif était de savoir si un petit modèle, entraîné sur un ordinateur 
 
 ## 2. Données et représentation
 
-Le projet a d'abord utilisé MAESTRO, mais ses enregistrements MIDI n'indiquent ni les temps ni les mesures. Le modèle apprend donc sur les 225 partitions de piano d'[ASAP](https://github.com/fosfrancesco/asap-dataset), de Bach à Rachmaninov, qui annotent les temps et les mesures. Chaque partition devient une grille `[2, 88, T]` : 88 touches, une colonne par douzième de temps (de quoi écrire à la fois les doubles croches et les triolets), et deux calques, l'un pour l'attaque des notes, l'autre pour leur tenue. Le modèle voit des fenêtres de quatre mesures (192 colonnes), dont une ou deux sont cachées. Les pièces sont séparées en 165 pour l'apprentissage, 21 pour la validation et 39 pour le test, sans qu'aucune pièce apparaisse dans deux groupes. → [Rapport, partie 1](rapport/README.md#1-données-et-représentation)
+Le projet a d'abord utilisé MAESTRO, mais ses enregistrements MIDI n'indiquent ni les temps ni les mesures. Le modèle apprend donc sur les 225 partitions de piano d'[ASAP](https://github.com/fosfrancesco/asap-dataset), de Bach à Rachmaninov, qui annotent les temps et les mesures. Chaque partition devient une grille `[2, 88, T]` : 88 touches, une colonne par douzième de temps (de quoi écrire à la fois les doubles croches et les triolets), et deux calques, l'un pour l'attaque des notes, l'autre pour leur tenue. Le modèle voit des fenêtres de quatre mesures (192 colonnes), dont une ou deux sont cachées. Les pièces sont séparées en 165 pour l'apprentissage, 21 pour la validation et 39 pour le test, sans qu'aucune pièce apparaisse dans deux groupes. 
 
 ## 3. Le modèle
 
@@ -27,18 +27,17 @@ Le modèle lit la fenêtre colonne par colonne. Pour chaque colonne, il reçoit 
 
 À l'entraînement, chaque exemple reçoit un nouveau masque (une ou deux mesures, entièrement ou partiellement cachées) et une transposition aléatoire de ± 6 demi-tons, qui multiplie les exemples ; la perte (entropie croisée) ne porte que sur les cases cachées. Le modèle compte 1,9 million de paramètres et s'entraîne en 1 h 25 sur la puce M1 d'un Mac.
 
-Un premier réseau, un GRU bidirectionnel, devait résumer tout le contexte dans sa mémoire. Le transformer, qui regarde directement chaque instant de la fenêtre, se sert davantage du préfixe et du suffixe : le contexte retire 29 % de son erreur, contre 21,6 % pour le GRU entraîné dans les mêmes conditions. → [Rapport, partie 2](rapport/README.md#2-entraînement-et-performance-du-modèle)
+Un premier réseau, un GRU bidirectionnel, devait résumer tout le contexte dans sa mémoire. Le transformer, qui regarde directement chaque instant de la fenêtre, se sert davantage du préfixe et du suffixe : le contexte retire 29 % de son erreur, contre 21,6 % pour le GRU entraîné dans les mêmes conditions. 
 
 ## 4. Génération et contrôles
 
-**Le tirage.** La zone est remplie colonne par colonne, dans un ordre aléatoire. À chaque colonne, le modèle relit toute la fenêtre, y compris ce qui vient d'être écrit, puis on tire au hasard selon ses probabilités : deux tirages donnent deux versions différentes. Les notes d'un même instant sont choisies une par une, en refusant celle qui frotterait à un demi-ton contre une note qui sonne déjà, ce qui fait passer ces dissonances de 15 % à 2 % des notes (6 % chez Bach). → [Rapport, partie 3](rapport/README.md#3-génération-de-mesures)
+**Le tirage.** La zone est remplie colonne par colonne, dans un ordre aléatoire. À chaque colonne, le modèle relit toute la fenêtre, y compris ce qui vient d'être écrit, puis on tire au hasard selon ses probabilités : deux tirages donnent deux versions différentes. Les notes d'un même instant sont choisies une par une, en refusant celle qui frotterait à un demi-ton contre une note qui sonne déjà, ce qui fait passer ces dissonances de 15 % à 2 % des notes (6 % chez Bach). 
 
 **Le conditionnement.** L'objectif n'est pas de générer une pièce à la place du compositeur : **tout repose sur le conditionnement**. Trois contrôles s'appliquent au tirage :
 - imposer des notes (hauteur, instant, durée), respectées à 100 % ;
 - choisir le nombre de notes de chaque mesure, tenu à moins d'une demi-note près ;
 - reprendre le rythme d'une mesure du contexte, avant ou après la zone : le modèle ne choisit plus que les hauteurs. C'est le contrôle le plus efficace, car une mesure sur deux reprend exactement le rythme de sa voisine.
 
-→ [Rapport, partie 4](rapport/README.md#4-contrôles-du-compositeur)
 
 ## 5. Résultats
 
@@ -47,7 +46,6 @@ Sur les 39 pièces de test, jamais vues, le modèle est comparé à deux méthod
 - Il généralise : il retire 43 % de l'erreur d'un modèle naïf sur ces pièces nouvelles, autant que sur celles qui ont servi à le régler.
 - Ses variantes sont plus sages que l'original (2 % de frottements contre 6 %), et pour retrouver les notes exactes, la recopie fait mieux, sauf chez Bach.
 
-→ [Rapport, partie 5](rapport/README.md#5-évaluation-sur-les-pièces-de-test)
 
 ## 6. Limites et perspectives
 
@@ -71,7 +69,7 @@ python scripts/evaluate.py                                             # environ
 pip install -e ".[figures]" && python scripts/figures_readme.py   # partitions des figures (music21)
 ```
 
-Le code réutilisable est dans `src/infilling/`, les réglages dans `configs/`, les résultats chiffrés dans `results/`, les tests dans `tests/`, et le rapport technique dans `rapport/`. Les notebooks `notebooks/01` à `09` suivent le projet étape par étape. Pour utiliser l'outil sur une partition, voir le [rapport, partie 6](rapport/README.md#6-utiliser-loutil-sur-une-partition).
+Le code réutilisable est dans `src/infilling/`, les réglages dans `configs/`, les résultats chiffrés dans `results/`, les tests dans `tests/`, et le rapport technique dans `rapport/`. Les notebooks `notebooks/01` à `09` suivent le projet étape par étape.
 
 Les données ASAP et MAESTRO sont sous licence CC BY-NC-SA 4.0. Elles ne sont pas redistribuées ici.
 
