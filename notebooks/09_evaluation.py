@@ -116,5 +116,5 @@ ax.set_title(f"{R['fenetres']['pieces']} pièces jamais vues : seul le modèle e
              fontsize=11, color="#0b0b0b", loc="left")
 fig.tight_layout()
 fig.savefig(SORTIES / "compromis_test.png", dpi=150, facecolor="#fcfcfb")
-fig.savefig(ROOT / "docs" / "figures" / "compromis_test.png", dpi=150, facecolor="#fcfcfb")
+fig.savefig(ROOT / "rapport" / "figures" / "compromis_test.png", dpi=150, facecolor="#fcfcfb")
 plt.show()
