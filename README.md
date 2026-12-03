@@ -13,7 +13,7 @@ Mon objectif était de savoir si un petit modèle, entraîné sur un ordinateur 
 
 ![Original](rapport/figures/exemple_original.png)
 ![Mesure générée](rapport/figures/exemple_genere.png)
-*Fugue BWV 883 de Bach, mesures 26 à 29 : l'original, puis la même fenêtre dont la mesure 27 (en bleu) a été générée par le modèle. Exemple choisi parmi les meilleures variantes.*
+*Fugue BWV 883 de Bach, mesures 26 à 29 : l'original, puis la même fenêtre dont la mesure 27 (en bleu) a été générée par le modèle.*
 
 ## 2. Données et représentation
 
